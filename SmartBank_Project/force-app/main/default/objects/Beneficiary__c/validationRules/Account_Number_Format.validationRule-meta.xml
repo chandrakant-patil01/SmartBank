@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Account_Number_Format</fullName>
+    <active>true</active>
+    <description>Beneficiary account number must be 9-18 digits.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Account_Number__c)), NOT(REGEX(Account_Number__c, "[0-9]{9,18}")))</errorConditionFormula>
+    <errorMessage>Account number must contain 9 to 18 digits.</errorMessage>
+</ValidationRule>

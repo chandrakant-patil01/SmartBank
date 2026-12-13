@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Masked_Reference_Only</fullName>
+    <active>true</active>
+    <description>Only masked identity references may be stored.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Document_Reference_Masked__c)), NOT(REGEX(Document_Reference_Masked__c, "[Xx*\\- ]*[A-Za-z0-9]{0,4}")))</errorConditionFormula>
+    <errorMessage>Enter only a masked reference (for example XXXX1234). Never store a full identity number.</errorMessage>
+</ValidationRule>

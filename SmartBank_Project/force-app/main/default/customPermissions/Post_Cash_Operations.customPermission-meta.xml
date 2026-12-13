@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Record branch cash deposits and withdrawals, clear cheques, disburse loans and process deposit maturities.</description>
+    <isLicensed>false</isLicensed>
+    <label>Post Cash Operations</label>
+</CustomPermission>

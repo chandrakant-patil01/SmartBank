@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>End_After_Start</fullName>
+    <active>true</active>
+    <description>End number must not be below start number.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Start_Number__c)), NOT(ISBLANK(End_Number__c)), End_Number__c &lt; Start_Number__c)</errorConditionFormula>
+    <errorMessage>End number cannot be less than start number.</errorMessage>
+</ValidationRule>

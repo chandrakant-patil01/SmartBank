@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last4_Format</fullName>
+    <active>true</active>
+    <description>Only the last four digits may be stored.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Card_Last4__c)), NOT(REGEX(Card_Last4__c, "[0-9]{4}")))</errorConditionFormula>
+    <errorMessage>Card last digits must be exactly four digits. Never store a full card number.</errorMessage>
+</ValidationRule>

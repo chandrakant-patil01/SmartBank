@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Transaction_Type__c</fullName>
+    <label>Transaction Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Internal Transfer</fullName>
+                <default>false</default>
+                <label>Internal Transfer</label>
+            </value>
+            <value>
+                <fullName>NEFT</fullName>
+                <default>false</default>
+                <label>NEFT</label>
+            </value>
+            <value>
+                <fullName>RTGS</fullName>
+                <default>false</default>
+                <label>RTGS</label>
+            </value>
+            <value>
+                <fullName>IMPS</fullName>
+                <default>false</default>
+                <label>IMPS</label>
+            </value>
+            <value>
+                <fullName>UPI</fullName>
+                <default>false</default>
+                <label>UPI</label>
+            </value>
+            <value>
+                <fullName>Cash Deposit</fullName>
+                <default>false</default>
+                <label>Cash Deposit</label>
+            </value>
+            <value>
+                <fullName>Cash Withdrawal</fullName>
+                <default>false</default>
+                <label>Cash Withdrawal</label>
+            </value>
+            <value>
+                <fullName>Cheque Clearing</fullName>
+                <default>false</default>
+                <label>Cheque Clearing</label>
+            </value>
+            <value>
+                <fullName>Bill Payment</fullName>
+                <default>false</default>
+                <label>Bill Payment</label>
+            </value>
+            <value>
+                <fullName>Loan Disbursement</fullName>
+                <default>false</default>
+                <label>Loan Disbursement</label>
+            </value>
+            <value>
+                <fullName>Loan Repayment</fullName>
+                <default>false</default>
+                <label>Loan Repayment</label>
+            </value>
+            <value>
+                <fullName>Deposit Opening</fullName>
+                <default>false</default>
+                <label>Deposit Opening</label>
+            </value>
+            <value>
+                <fullName>Deposit Maturity</fullName>
+                <default>false</default>
+                <label>Deposit Maturity</label>
+            </value>
+            <value>
+                <fullName>Reversal</fullName>
+                <default>false</default>
+                <label>Reversal</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

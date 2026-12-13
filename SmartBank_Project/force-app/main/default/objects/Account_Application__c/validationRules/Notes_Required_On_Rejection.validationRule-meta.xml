@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Notes_Required_On_Rejection</fullName>
+    <active>true</active>
+    <description>Rejecting needs a reason.</description>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Rejected"), ISBLANK(Review_Notes__c))</errorConditionFormula>
+    <errorMessage>Review notes are required when rejecting an application.</errorMessage>
+</ValidationRule>

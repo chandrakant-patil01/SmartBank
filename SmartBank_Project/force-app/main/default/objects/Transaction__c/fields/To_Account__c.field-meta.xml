@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>To_Account__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>To Account</label>
+    <referenceTo>Bank_Account__c</referenceTo>
+    <relationshipLabel>Incoming Transactions</relationshipLabel>
+    <relationshipName>Incoming_Transactions</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

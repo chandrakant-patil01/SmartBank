@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IFSC_Format</fullName>
+    <active>true</active>
+    <description>IFSC must be 4 letters, a zero, then 6 alphanumerics.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(IFSC_Code__c)), NOT(REGEX(IFSC_Code__c, "[A-Z]{4}0[A-Z0-9]{6}")))</errorConditionFormula>
+    <errorMessage>Enter a valid IFSC code, for example ABCD0123456.</errorMessage>
+</ValidationRule>

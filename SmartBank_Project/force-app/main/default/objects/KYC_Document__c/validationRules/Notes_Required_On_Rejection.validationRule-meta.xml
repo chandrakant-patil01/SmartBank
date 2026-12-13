@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Notes_Required_On_Rejection</fullName>
+    <active>true</active>
+    <description>Reviewer must explain a rejection or resubmission request.</description>
+    <errorConditionFormula>AND(OR(ISPICKVAL(Status__c,"Rejected"), ISPICKVAL(Status__c,"Resubmission Required")), ISBLANK(Review_Notes__c))</errorConditionFormula>
+    <errorMessage>Review notes are required when rejecting or requesting resubmission.</errorMessage>
+</ValidationRule>

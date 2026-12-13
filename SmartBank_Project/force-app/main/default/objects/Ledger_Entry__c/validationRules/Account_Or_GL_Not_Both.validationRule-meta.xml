@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Account_Or_GL_Not_Both</fullName>
+    <active>true</active>
+    <description>Exactly one of Bank Account / GL Code.</description>
+    <errorConditionFormula>OR(AND(ISBLANK(Bank_Account__c), ISBLANK(GL_Code__c)), AND(NOT(ISBLANK(Bank_Account__c)), NOT(ISBLANK(GL_Code__c))))</errorConditionFormula>
+    <errorMessage>A ledger entry must target either a bank account or a GL code, not both and not neither.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>No_Negative_Balance</fullName>
+    <active>true</active>
+    <description>No overdraft is modelled; balances cannot be negative.</description>
+    <errorConditionFormula>OR(Ledger_Balance__c &lt; 0, Available_Balance__c &lt; 0)</errorConditionFormula>
+    <errorMessage>Balances cannot be negative (overdraft is not in scope).</errorMessage>
+</ValidationRule>
