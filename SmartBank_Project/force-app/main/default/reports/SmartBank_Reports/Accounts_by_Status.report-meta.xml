@@ -12,10 +12,11 @@
     <columns>
         <field>Bank_Account__c.Available_Balance__c</field>
     </columns>
-    <columns>
+    <format>Summary</format>
+    <groupingsDown>
         <field>Bank_Account__c.Status__c</field>
-    </columns>
-    <format>Tabular</format>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>Accounts by Status</name>
     <params>
         <name>co</name>
@@ -24,4 +25,6 @@
     <reportType>CustomEntity$Bank_Account__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
 </Report>

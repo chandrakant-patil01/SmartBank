@@ -12,10 +12,11 @@
     <columns>
         <field>CUST_CREATED_DATE</field>
     </columns>
-    <columns>
+    <format>Summary</format>
+    <groupingsDown>
         <field>Account_Application__c.Status__c</field>
-    </columns>
-    <format>Tabular</format>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>Applications by Status</name>
     <params>
         <name>co</name>
@@ -24,4 +25,6 @@
     <reportType>CustomEntity$Account_Application__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
 </Report>

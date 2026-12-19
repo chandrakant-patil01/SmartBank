@@ -18,9 +18,6 @@
     <columns>
         <field>Reconciliation_Exception__c.Run_Date__c</field>
     </columns>
-    <columns>
-        <field>Reconciliation_Exception__c.Status__c</field>
-    </columns>
     <filter>
         <criteriaItems>
             <column>Reconciliation_Exception__c.Status__c</column>
@@ -30,7 +27,11 @@
             <value>Resolved</value>
         </criteriaItems>
     </filter>
-    <format>Tabular</format>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Reconciliation_Exception__c.Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>Open Reconciliation Exceptions</name>
     <params>
         <name>co</name>
@@ -39,4 +40,6 @@
     <reportType>CustomEntity$Reconciliation_Exception__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
 </Report>

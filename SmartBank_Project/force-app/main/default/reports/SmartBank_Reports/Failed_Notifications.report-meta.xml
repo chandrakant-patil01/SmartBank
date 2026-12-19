@@ -12,9 +12,6 @@
     <columns>
         <field>Notification__c.Last_Error__c</field>
     </columns>
-    <columns>
-        <field>Notification__c.Channel__c</field>
-    </columns>
     <filter>
         <criteriaItems>
             <column>Notification__c.Status__c</column>
@@ -24,7 +21,11 @@
             <value>Failed</value>
         </criteriaItems>
     </filter>
-    <format>Tabular</format>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Notification__c.Channel__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>Failed Notifications</name>
     <params>
         <name>co</name>
@@ -33,4 +34,6 @@
     <reportType>CustomEntity$Notification__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
 </Report>

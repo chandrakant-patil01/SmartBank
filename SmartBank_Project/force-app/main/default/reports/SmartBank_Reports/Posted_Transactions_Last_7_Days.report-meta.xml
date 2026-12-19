@@ -15,9 +15,6 @@
     <columns>
         <field>Transaction__c.Posted_Date__c</field>
     </columns>
-    <columns>
-        <field>Transaction__c.Transaction_Type__c</field>
-    </columns>
     <filter>
         <criteriaItems>
             <column>Transaction__c.Status__c</column>
@@ -27,7 +24,11 @@
             <value>Posted</value>
         </criteriaItems>
     </filter>
-    <format>Tabular</format>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Transaction__c.Transaction_Type__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>Posted Transactions Last 7 Days</name>
     <params>
         <name>co</name>
@@ -36,6 +37,8 @@
     <reportType>CustomEntity$Transaction__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
     <timeFrameFilter>
         <dateColumn>Transaction__c.Posted_Date__c</dateColumn>
         <interval>INTERVAL_LAST7</interval>
