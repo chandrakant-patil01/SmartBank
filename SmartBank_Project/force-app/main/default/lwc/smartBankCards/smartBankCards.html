@@ -1,0 +1,30 @@
+<template>
+    <lightning-card title="My cards (simulation)" icon-name="standard:contract">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-color_weak slds-m-bottom_small">Only the last four digits are ever stored or shown. No PIN or CVV exists in this simulation.</p>
+            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+
+            <template if:true={hasCards}>
+                <template for:each={rows} for:item="c">
+                    <div key={c.id} class="slds-box slds-m-bottom_small">
+                        <div class="slds-text-heading_small">{c.maskedNumber}</div>
+                        <div>Status: <lightning-badge label={c.status}></lightning-badge> · Expiry {c.expiry} · Account {c.accountMasked}</div>
+                        <div if:true={c.blockReason}>Reason: {c.blockReason}</div>
+                        <div class="slds-m-top_x-small">
+                            <lightning-button if:true={c.canActivate} data-id={c.id} label="Activate" onclick={handleActivate} disabled={isBusy}></lightning-button>
+                            <lightning-button if:true={c.canBlock} data-id={c.id} variant="destructive-text" label="Block" onclick={handleBlock} disabled={isBusy}></lightning-button>
+                            <lightning-button if:true={c.canReplace} data-id={c.id} label="Replace" onclick={handleReplace} disabled={isBusy}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            <p if:false={hasCards}>You have no cards yet.</p>
+
+            <div class="slds-m-top_medium">
+                <lightning-combobox label="Request a new debit card for account" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
+                <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Request card" onclick={handleRequest} disabled={isBusy}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Fixed_Deposit__c.Principal_Amount__c</field>
+    </columns>
+    <columns>
+        <field>Fixed_Deposit__c.Maturity_Date__c</field>
+    </columns>
+    <columns>
+        <field>Fixed_Deposit__c.Maturity_Amount__c</field>
+    </columns>
+    <columns>
+        <field>Fixed_Deposit__c.Status__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Fixed_Deposit__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Maturity Review</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Fixed Deposits in Maturity Review</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Fixed_Deposit__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

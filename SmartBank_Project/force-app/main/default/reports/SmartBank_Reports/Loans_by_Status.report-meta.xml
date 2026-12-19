@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Loan_Type__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Principal_Amount__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Tenure_Months__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Status__c</field>
+    </columns>
+    <format>Tabular</format>
+    <name>Loans by Status</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

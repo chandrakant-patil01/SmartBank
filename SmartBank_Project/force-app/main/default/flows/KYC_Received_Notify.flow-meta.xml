@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <label>SmartBank KYC Received Notify</label>
+    <description>After-save: tells the customer in-app that a KYC document was received (uses the Queue SmartBank Notification action).</description>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Queue_Notification</targetReference>
+        </connector>
+        <object>KYC_Document__c</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <actionCalls>
+        <name>Queue_Notification</name>
+        <label>Queue Notification</label>
+        <locationX>50</locationX>
+        <locationY>200</locationY>
+        <actionName>NotificationInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customerId</name>
+            <value><elementReference>$Record.Customer__c</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>subject</name>
+            <value><stringValue>We received your KYC document</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value><stringValue>Our team will review it shortly. You will be notified of the outcome.</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>deliveryKey</name>
+            <value><stringValue>KYC-RECEIVED:{!$Record.Id}</stringValue></value>
+        </inputParameters>
+    </actionCalls>
+</Flow>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Loan_Type__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Outstanding_Amount__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.EMI_Amount__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Next_Due_Date__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Loan__c.Is_Overdue__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Overdue Loans</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

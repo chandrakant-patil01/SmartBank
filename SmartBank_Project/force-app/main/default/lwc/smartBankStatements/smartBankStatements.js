@@ -1,0 +1,57 @@
+import { LightningElement } from 'lwc';
+import exportStatement from '@salesforce/apex/StatementExportController.exportStatement';
+import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
+import { reduceError, accountOptions, downloadBase64 } from 'c/smartBankUtils';
+
+const FORMATS = [{ label: 'CSV (spreadsheet)', value: 'CSV' }, { label: 'PDF', value: 'PDF' }];
+
+export default class SmartBankStatements extends LightningElement {
+    accounts = [];
+    formatOptions = FORMATS;
+    accountId;
+    format = 'PDF';
+    fromDate;
+    toDate;
+    error;
+    info;
+    isBusy = false;
+
+    connectedCallback() {
+        this.load();
+    }
+
+    get options() { return accountOptions(this.accounts); }
+
+    async load() {
+        try {
+            this.accounts = await getMyAccounts();
+            if (!this.accountId && this.options.length) {
+                this.accountId = this.options[0].value;
+            }
+        } catch (e) {
+            this.error = reduceError(e);
+        }
+    }
+
+    handleChange(event) {
+        const { name, value } = event.target;
+        this[name] = value;
+    }
+
+    async handleDownload() {
+        this.error = undefined;
+        this.info = undefined;
+        this.isBusy = true;
+        try {
+            const file = await exportStatement({
+                accountId: this.accountId, fromDate: this.fromDate || null, toDate: this.toDate || null, format: this.format
+            });
+            downloadBase64(file.fileName, file.mimeType, file.base64);
+            this.info = 'Downloaded ' + file.fileName + ' (' + file.rowCount + ' entries).';
+        } catch (e) {
+            this.error = reduceError(e);
+        } finally {
+            this.isBusy = false;
+        }
+    }
+}

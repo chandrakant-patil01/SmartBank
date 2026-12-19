@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Pay bills (simulation)" icon-name="standard:work_order_item">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-color_weak slds-m-bottom_small">No real biller is contacted and no real money moves.</p>
+            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+
+            <lightning-combobox name="accountId" label="Pay from" value={accountId} options={options} onchange={handleChange} required></lightning-combobox>
+            <lightning-combobox name="category" label="Category" value={category} options={categoryOptions} onchange={handleChange} required></lightning-combobox>
+            <lightning-input name="billerName" label="Biller name" maxlength="80" value={billerName} onchange={handleChange} required></lightning-input>
+            <lightning-input name="consumerReference" label="Consumer number / reference" maxlength="40" value={consumerReference} onchange={handleChange} required></lightning-input>
+            <lightning-input name="amount" type="number" step="0.01" min="0.01" label="Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
+            <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Pay bill (simulated)" onclick={handlePay} disabled={isBusy}></lightning-button>
+
+            <h3 class="slds-text-heading_small">Recent bill payments</h3>
+            <template for:each={bills} for:item="b">
+                <div key={b.id} class="slds-m-bottom_xx-small">
+                    {b.biller} ({b.category}) · {b.consumerReference} ·
+                    <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                    · <lightning-badge label={b.status}></lightning-badge>
+                </div>
+            </template>
+            <p if:false={bills.length}>No bill payments yet.</p>
+        </div>
+    </lightning-card>
+</template>

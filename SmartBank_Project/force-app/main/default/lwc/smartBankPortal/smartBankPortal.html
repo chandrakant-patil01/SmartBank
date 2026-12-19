@@ -1,0 +1,34 @@
+<template>
+    <div class="slds-p-around_small">
+        <p class="slds-text-color_weak slds-m-bottom_small">SmartBank is a simulation. No real money moves.</p>
+        <lightning-tabset variant="scoped">
+            <lightning-tab label="Home">
+                <c-smart-bank-home></c-smart-bank-home>
+            </lightning-tab>
+            <lightning-tab label="Open account">
+                <c-smart-bank-account-application></c-smart-bank-account-application>
+            </lightning-tab>
+            <lightning-tab label="Statements">
+                <c-smart-bank-statements></c-smart-bank-statements>
+            </lightning-tab>
+            <lightning-tab label="Cheques">
+                <c-smart-bank-cheques></c-smart-bank-cheques>
+            </lightning-tab>
+            <lightning-tab label="Loans">
+                <c-smart-bank-loans></c-smart-bank-loans>
+            </lightning-tab>
+            <lightning-tab label="Deposits">
+                <c-smart-bank-deposits></c-smart-bank-deposits>
+            </lightning-tab>
+            <lightning-tab label="Cards">
+                <c-smart-bank-cards></c-smart-bank-cards>
+            </lightning-tab>
+            <lightning-tab label="Bills">
+                <c-smart-bank-bill-pay></c-smart-bank-bill-pay>
+            </lightning-tab>
+            <lightning-tab label="Notifications">
+                <c-smart-bank-notifications></c-smart-bank-notifications>
+            </lightning-tab>
+        </lightning-tabset>
+    </div>
+</template>

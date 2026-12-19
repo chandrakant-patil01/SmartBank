@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Notification__c.Subject__c</field>
+    </columns>
+    <columns>
+        <field>Notification__c.Attempts__c</field>
+    </columns>
+    <columns>
+        <field>Notification__c.Last_Error__c</field>
+    </columns>
+    <columns>
+        <field>Notification__c.Channel__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Notification__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Failed</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Failed Notifications</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Notification__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

@@ -1,0 +1,38 @@
+<template>
+    <lightning-card title="Open a new account" icon-name="standard:contract">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-color_weak slds-m-bottom_small">Your account is activated only after a SmartBank employee verifies your KYC and approves the application.</p>
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            </template>
+            <template if:true={success}>
+                <div class="slds-box slds-theme_success slds-m-bottom_small" role="status">{success}</div>
+            </template>
+
+            <lightning-radio-group name="accountType" label="Account type" options={typeOptions} value={accountType} type="button" onchange={handleChange}></lightning-radio-group>
+            <lightning-combobox name="branch" label="Preferred branch" value={branchId} options={branchOptions} onchange={handleChange} required></lightning-combobox>
+            <lightning-input name="nomineeName" label="Nominee name" maxlength="120" value={nomineeName} onchange={handleChange}></lightning-input>
+            <lightning-input name="nomineeRelationship" label="Nominee relationship" maxlength="60" value={nomineeRelationship} onchange={handleChange}></lightning-input>
+            <lightning-input name="declaration" type="checkbox" label="I declare that the information provided is correct" checked={declaration} onchange={handleChange} required></lightning-input>
+
+            <div class="slds-m-top_medium">
+                <lightning-button variant="brand" label="Submit application" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
+            </div>
+
+            <h3 class="slds-text-heading_small slds-m-top_large slds-m-bottom_x-small">My applications</h3>
+            <template if:true={applications.length}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={applications} for:item="app">
+                        <li key={app.id} class="slds-item">
+                            <strong>{app.applicationNumber}</strong> · {app.accountType} · {app.branchName}
+                            <span class="slds-badge slds-m-left_x-small">{app.status}</span>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template if:false={applications.length}>
+                <p class="slds-text-color_weak">No applications yet.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

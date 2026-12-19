@@ -1,0 +1,67 @@
+import { LightningElement } from 'lwc';
+import getMyCards from '@salesforce/apex/CardController.getMyCards';
+import requestCard from '@salesforce/apex/CardController.requestCard';
+import activateCard from '@salesforce/apex/CardController.activateCard';
+import blockCard from '@salesforce/apex/CardController.blockCard';
+import replaceCard from '@salesforce/apex/CardController.replaceCard';
+import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
+import { reduceError, accountOptions } from 'c/smartBankUtils';
+
+export default class SmartBankCards extends LightningElement {
+    cards = [];
+    accounts = [];
+    accountId;
+    error;
+    info;
+    isBusy = false;
+
+    connectedCallback() {
+        this.load();
+    }
+
+    get options() { return accountOptions(this.accounts); }
+    get hasCards() { return this.cards.length > 0; }
+    get rows() {
+        return this.cards.map((c) => ({
+            ...c,
+            canActivate: c.status === 'Issued',
+            canBlock: c.status === 'Active',
+            canReplace: c.status === 'Blocked' || c.status === 'Active'
+        }));
+    }
+
+    async load() {
+        try {
+            const [cards, accounts] = await Promise.all([getMyCards(), getMyAccounts()]);
+            this.cards = cards;
+            this.accounts = accounts;
+            if (!this.accountId && this.options.length) {
+                this.accountId = this.options[0].value;
+            }
+        } catch (e) {
+            this.error = reduceError(e);
+        }
+    }
+
+    handleAccount(event) { this.accountId = event.detail.value; }
+
+    async run(fn, message) {
+        this.error = undefined;
+        this.info = undefined;
+        this.isBusy = true;
+        try {
+            await fn();
+            this.info = message;
+            await this.load();
+        } catch (e) {
+            this.error = reduceError(e);
+        } finally {
+            this.isBusy = false;
+        }
+    }
+
+    handleRequest() { return this.run(() => requestCard({ accountId: this.accountId }), 'Card requested (simulation).'); }
+    handleActivate(event) { const id = event.target.dataset.id; return this.run(() => activateCard({ cardId: id }), 'Card activated.'); }
+    handleBlock(event) { const id = event.target.dataset.id; return this.run(() => blockCard({ cardId: id, reason: 'Blocked by customer' }), 'Card blocked.'); }
+    handleReplace(event) { const id = event.target.dataset.id; return this.run(() => replaceCard({ cardId: id, reason: 'Replacement requested by customer' }), 'Replacement requested.'); }
+}

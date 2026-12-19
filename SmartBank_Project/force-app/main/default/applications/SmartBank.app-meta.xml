@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>SmartBank internal operations workspace (simulation only - no real money movement).</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>SmartBank</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>SmartBank_Staff_Desk</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>Bank_Branch__c</tabs>
+    <tabs>KYC_Document__c</tabs>
+    <tabs>Account_Application__c</tabs>
+    <tabs>Bank_Account__c</tabs>
+    <tabs>Transaction__c</tabs>
+    <tabs>Ledger_Entry__c</tabs>
+    <tabs>Beneficiary__c</tabs>
+    <tabs>Cheque_Book__c</tabs>
+    <tabs>Cheque__c</tabs>
+    <tabs>Loan__c</tabs>
+    <tabs>Fixed_Deposit__c</tabs>
+    <tabs>Recurring_Deposit__c</tabs>
+    <tabs>Bank_Card__c</tabs>
+    <tabs>Bill_Payment__c</tabs>
+    <tabs>Notification__c</tabs>
+    <tabs>Audit_Log__c</tabs>
+    <tabs>Reconciliation_Exception__c</tabs>
+    <tabs>Async_Job_Log__c</tabs>
+    <tabs>standard-Case</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

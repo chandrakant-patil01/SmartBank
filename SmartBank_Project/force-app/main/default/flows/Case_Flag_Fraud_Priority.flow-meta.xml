@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <label>SmartBank Case Flag Fraud Priority</label>
+    <description>Before-save: sets Priority to High when a new Case subject mentions fraud or unauthorized activity.</description>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_High_Priority</targetReference>
+        </connector>
+        <filterFormula>OR(CONTAINS(LOWER({!$Record.Subject}), &quot;fraud&quot;), CONTAINS(LOWER({!$Record.Subject}), &quot;unauthorized&quot;), CONTAINS(LOWER({!$Record.Subject}), &quot;unauthorised&quot;))</filterFormula>
+        <filterLogic>formula_evaluates_to_true</filterLogic>
+        <object>Case</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <assignments>
+        <name>Set_High_Priority</name>
+        <label>Set High Priority</label>
+        <locationX>50</locationX>
+        <locationY>200</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>High</stringValue></value>
+        </assignmentItems>
+    </assignments>
+</Flow>

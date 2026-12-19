@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Audit_Log__c.Object_API_Name__c</field>
+    </columns>
+    <columns>
+        <field>Audit_Log__c.Performed_At__c</field>
+    </columns>
+    <columns>
+        <field>Audit_Log__c.Severity__c</field>
+    </columns>
+    <columns>
+        <field>Audit_Log__c.Details__c</field>
+    </columns>
+    <columns>
+        <field>Audit_Log__c.Action__c</field>
+    </columns>
+    <format>Tabular</format>
+    <name>Audit Trail Last 7 Days</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Audit_Log__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_LAST7</interval>
+    </timeFrameFilter>
+</Report>

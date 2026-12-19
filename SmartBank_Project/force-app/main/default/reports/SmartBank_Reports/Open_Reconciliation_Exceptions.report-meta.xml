@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Exception_Type__c</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Expected_Balance__c</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Actual_Balance__c</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Difference__c</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Run_Date__c</field>
+    </columns>
+    <columns>
+        <field>Reconciliation_Exception__c.Status__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Reconciliation_Exception__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>notEqual</operator>
+            <value>Resolved</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Open Reconciliation Exceptions</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Reconciliation_Exception__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

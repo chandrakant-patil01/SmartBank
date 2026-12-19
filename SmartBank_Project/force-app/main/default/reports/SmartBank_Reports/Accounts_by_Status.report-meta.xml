@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Bank_Account__c.Account_Type__c</field>
+    </columns>
+    <columns>
+        <field>Bank_Account__c.Ledger_Balance__c</field>
+    </columns>
+    <columns>
+        <field>Bank_Account__c.Available_Balance__c</field>
+    </columns>
+    <columns>
+        <field>Bank_Account__c.Status__c</field>
+    </columns>
+    <format>Tabular</format>
+    <name>Accounts by Status</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Bank_Account__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

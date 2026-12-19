@@ -1,0 +1,41 @@
+<template>
+    <lightning-card title="Staff desk (simulation)" icon-name="standard:work_order">
+        <div class="slds-p-horizontal_medium">
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            </template>
+            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+            <template if:true={receipt}>
+                <div class="slds-box slds-theme_success slds-m-bottom_small" role="status">
+                    {receipt.transactionType} {receipt.status} · Ref <strong>{receipt.reference}</strong> ·
+                    <lightning-formatted-number value={receipt.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                    <div if:true={receipt.duplicate}>Duplicate request ignored (already processed).</div>
+                </div>
+            </template>
+            <lightning-tabset>
+                <lightning-tab label="Cash desk">
+                    <lightning-combobox name="op" label="Operation" value={operation} options={operationOptions} onchange={handleChange}></lightning-combobox>
+                    <lightning-input name="accountNumber" label="Account number" value={accountNumber} onchange={handleChange} required></lightning-input>
+                    <lightning-input name="amount" type="number" step="0.01" min="0.01" label="Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
+                    <lightning-input name="reference" label="Slip / reference" maxlength="40" value={reference} onchange={handleChange}></lightning-input>
+                    <lightning-button class="slds-m-top_small" variant="brand" label="Post cash operation" onclick={handleCash} disabled={isBusy}></lightning-button>
+                </lightning-tab>
+                <lightning-tab label="Reverse transaction">
+                    <lightning-input name="txnRef" label="Transaction reference" value={txnRef} onchange={handleChange} required></lightning-input>
+                    <lightning-textarea name="reason" label="Reason" value={reason} onchange={handleChange} required></lightning-textarea>
+                    <lightning-button class="slds-m-top_small" variant="destructive" label="Reverse" onclick={handleReverse} disabled={isBusy}></lightning-button>
+                </lightning-tab>
+                <lightning-tab label="Processing">
+                    <lightning-input name="loanId" label="Loan record Id (to disburse)" value={loanId} onchange={handleChange}></lightning-input>
+                    <lightning-button class="slds-m-top_x-small slds-m-bottom_small" label="Disburse approved loan" onclick={handleDisburse} disabled={isBusy}></lightning-button>
+                    <lightning-input name="chequeId" label="Cheque record Id (to clear)" value={chequeId} onchange={handleChange}></lightning-input>
+                    <lightning-button class="slds-m-top_x-small slds-m-bottom_small" label="Clear cheque" onclick={handleClearCheque} disabled={isBusy}></lightning-button>
+                    <lightning-input name="bookId" label="Cheque book record Id (to issue)" value={bookId} onchange={handleChange}></lightning-input>
+                    <lightning-button class="slds-m-top_x-small slds-m-bottom_small" label="Issue cheque book" onclick={handleIssueBook} disabled={isBusy}></lightning-button>
+                    <lightning-input name="depositId" label="FD / RD record Id (to process maturity)" value={depositId} onchange={handleChange}></lightning-input>
+                    <lightning-button class="slds-m-top_x-small slds-m-bottom_small" label="Process maturity" onclick={handleMaturity} disabled={isBusy}></lightning-button>
+                </lightning-tab>
+            </lightning-tabset>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,78 @@
+import { LightningElement } from 'lwc';
+import getMyChequeBooks from '@salesforce/apex/ChequeController.getMyChequeBooks';
+import getMyCheques from '@salesforce/apex/ChequeController.getMyCheques';
+import requestChequeBook from '@salesforce/apex/ChequeController.requestChequeBook';
+import stopCheque from '@salesforce/apex/ChequeController.stopCheque';
+import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
+import { reduceError, accountOptions } from 'c/smartBankUtils';
+
+const LEAVES = [10, 25, 50, 100].map((n) => ({ label: n + ' leaves', value: String(n) }));
+
+export default class SmartBankCheques extends LightningElement {
+    books = [];
+    cheques = [];
+    accounts = [];
+    accountId;
+    leaves = '25';
+    leafOptions = LEAVES;
+    stopId;
+    stopReason = '';
+    error;
+    info;
+    isBusy = false;
+
+    connectedCallback() {
+        this.load();
+    }
+
+    get options() { return accountOptions(this.accounts); }
+    get stopping() { return !!this.stopId; }
+    get chequeRows() { return this.cheques.map((c) => ({ ...c, key: c.id })); }
+
+    async load() {
+        try {
+            const [books, cheques, accounts] = await Promise.all([getMyChequeBooks(), getMyCheques(), getMyAccounts()]);
+            this.books = books;
+            this.cheques = cheques;
+            this.accounts = accounts;
+            if (!this.accountId && this.options.length) {
+                this.accountId = this.options[0].value;
+            }
+        } catch (e) {
+            this.error = reduceError(e);
+        }
+    }
+
+    handleAccount(e) { this.accountId = e.detail.value; }
+    handleLeaves(e) { this.leaves = e.detail.value; }
+    handleReason(e) { this.stopReason = e.detail.value; }
+    startStop(e) { this.stopId = e.target.dataset.id; this.stopReason = ''; }
+    cancelStop() { this.stopId = undefined; }
+
+    async run(fn, message) {
+        this.error = undefined;
+        this.info = undefined;
+        this.isBusy = true;
+        try {
+            await fn();
+            this.info = message;
+            await this.load();
+        } catch (e) {
+            this.error = reduceError(e);
+        } finally {
+            this.isBusy = false;
+        }
+    }
+
+    handleRequest() {
+        return this.run(() => requestChequeBook({ accountId: this.accountId, leaves: Number(this.leaves) }), 'Cheque book requested. A branch employee will issue it.');
+    }
+
+    async confirmStop() {
+        const id = this.stopId;
+        await this.run(() => stopCheque({ chequeId: id, reason: this.stopReason }), 'Payment stopped on the cheque.');
+        if (!this.error) {
+            this.stopId = undefined;
+        }
+    }
+}

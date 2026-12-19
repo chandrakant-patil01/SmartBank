@@ -1,0 +1,44 @@
+<template>
+    <lightning-card title="Operations dashboard (simulation)" icon-name="standard:dashboard">
+        <lightning-button slot="actions" label="Refresh" onclick={refresh} disabled={isLoading}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <lightning-spinner if:true={isLoading} alternative-text="Loading" size="small"></lightning-spinner>
+            <template if:true={metrics}>
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                    <template for:each={tiles} for:item="t">
+                        <div key={t.key} class="slds-col slds-size_1-of-2 slds-large-size_1-of-5 slds-m-bottom_small">
+                            <div class={t.css}>
+                                <div class="slds-text-heading_large">{t.value}</div>
+                                <div class="slds-text-body_small">{t.label}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <h3 class="slds-text-heading_small">Applications by status</h3>
+                        <template for:each={applications} for:item="b"><div key={b.key}>{b.label}: {b.count}</div></template>
+                        <h3 class="slds-text-heading_small slds-m-top_small">Accounts by status</h3>
+                        <template for:each={accounts} for:item="b">
+                            <div key={b.key}>{b.label}: {b.count}
+                                <span if:true={b.hasAmount}> · <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></span></div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <h3 class="slds-text-heading_small">Posted transactions, last 7 days</h3>
+                        <template for:each={transactions} for:item="b">
+                            <div key={b.key}>{b.label}: {b.count} ·
+                                <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></div>
+                        </template>
+                        <h3 class="slds-text-heading_small slds-m-top_small">Loans by status</h3>
+                        <template for:each={loans} for:item="b">
+                            <div key={b.key}>{b.label}: {b.count} ·
+                                <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

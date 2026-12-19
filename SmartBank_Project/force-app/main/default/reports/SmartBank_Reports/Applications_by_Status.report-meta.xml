@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Account_Application__c.Account_Type__c</field>
+    </columns>
+    <columns>
+        <field>Account_Application__c.Requires_Manager_Approval__c</field>
+    </columns>
+    <columns>
+        <field>CUST_CREATED_DATE</field>
+    </columns>
+    <columns>
+        <field>Account_Application__c.Status__c</field>
+    </columns>
+    <format>Tabular</format>
+    <name>Applications by Status</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Account_Application__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

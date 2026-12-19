@@ -1,0 +1,41 @@
+<template>
+    <lightning-card title="Cheques (simulation)" icon-name="standard:contract_line_item">
+        <div class="slds-p-horizontal_medium">
+            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+
+            <h3 class="slds-text-heading_small">Request a cheque book</h3>
+            <lightning-combobox label="Account" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
+            <lightning-combobox label="Leaves" value={leaves} options={leafOptions} onchange={handleLeaves}></lightning-combobox>
+            <lightning-button class="slds-m-top_small" variant="brand" label="Request cheque book" onclick={handleRequest} disabled={isBusy}></lightning-button>
+
+            <h3 class="slds-text-heading_small slds-m-top_large">My cheque books</h3>
+            <template for:each={books} for:item="b">
+                <div key={b.id} class="slds-m-bottom_x-small">
+                    {b.name} · {b.accountMasked} · {b.leaves} leaves · <lightning-badge label={b.status}></lightning-badge>
+                    <span if:true={b.startNumber}> · Nos. {b.startNumber}-{b.endNumber}</span>
+                </div>
+            </template>
+            <p if:false={books.length}>No cheque books yet.</p>
+
+            <h3 class="slds-text-heading_small slds-m-top_large">My cheques</h3>
+            <template for:each={chequeRows} for:item="c">
+                <div key={c.key} class="slds-grid slds-m-bottom_xx-small slds-grid_vertical-align-center">
+                    <div class="slds-col">No. {c.chequeNumber} · {c.accountMasked} · <lightning-badge label={c.status}></lightning-badge>
+                        <span if:true={c.amount}> · <lightning-formatted-number value={c.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></span>
+                    </div>
+                    <lightning-button if:true={c.canStop} data-id={c.id} variant="destructive-text" label="Stop payment" onclick={startStop} disabled={isBusy}></lightning-button>
+                </div>
+            </template>
+            <p if:false={cheques.length}>No cheques yet.</p>
+
+            <template if:true={stopping}>
+                <div class="slds-box slds-m-top_medium slds-m-bottom_medium">
+                    <lightning-textarea label="Reason for stopping payment" value={stopReason} onchange={handleReason} required></lightning-textarea>
+                    <lightning-button variant="destructive" label="Confirm stop" onclick={confirmStop} disabled={isBusy}></lightning-button>
+                    <lightning-button label="Cancel" onclick={cancelStop}></lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

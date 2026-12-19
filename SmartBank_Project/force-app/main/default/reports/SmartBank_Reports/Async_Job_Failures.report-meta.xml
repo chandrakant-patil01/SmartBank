@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Async_Job_Log__c.Attempt__c</field>
+    </columns>
+    <columns>
+        <field>Async_Job_Log__c.Run_At__c</field>
+    </columns>
+    <columns>
+        <field>Async_Job_Log__c.Records_Failed__c</field>
+    </columns>
+    <columns>
+        <field>Async_Job_Log__c.Details__c</field>
+    </columns>
+    <columns>
+        <field>Async_Job_Log__c.Job_Type__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Async_Job_Log__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Failed</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Async Job Failures</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Async_Job_Log__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

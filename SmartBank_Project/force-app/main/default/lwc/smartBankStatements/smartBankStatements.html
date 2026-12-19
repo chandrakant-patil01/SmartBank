@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Download statement (simulation)" icon-name="standard:document">
+        <div class="slds-p-horizontal_medium">
+            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+            <lightning-combobox name="accountId" label="Account" value={accountId} options={options} onchange={handleChange}></lightning-combobox>
+            <lightning-input name="fromDate" type="date" label="From (optional)" value={fromDate} onchange={handleChange}></lightning-input>
+            <lightning-input name="toDate" type="date" label="To (optional)" value={toDate} onchange={handleChange}></lightning-input>
+            <lightning-combobox name="format" label="Format" value={format} options={formatOptions} onchange={handleChange}></lightning-combobox>
+            <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Download" onclick={handleDownload} disabled={isBusy}></lightning-button>
+            <p class="slds-text-color_weak slds-m-bottom_small">Exports include up to 2,000 entries. Narrow the date range for longer histories.</p>
+        </div>
+    </lightning-card>
+</template>
