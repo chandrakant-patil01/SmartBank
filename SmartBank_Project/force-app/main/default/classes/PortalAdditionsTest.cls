@@ -14,6 +14,7 @@ private class PortalAdditionsTest {
     @IsTest
     static void loanApplyValidatesAndCreates() {
         setup(1000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Id loanId = LoanController.applyForLoan(acc.Id, 'Personal', 100000, 12);
         Loan__c l = [SELECT Status__c, EMI_Amount__c, Annual_Interest_Rate__c FROM Loan__c WHERE Id = :loanId];
         System.assertEquals('Submitted', l.Status__c);
@@ -23,6 +24,7 @@ private class PortalAdditionsTest {
         System.assertEquals(12, LoanController.getSchedule(loanId).size());
         Map<String, Object> q = LoanController.previewEmi('Home', 500000, 60);
         System.assertEquals(8.5, (Decimal) q.get('rate'));
+        }
     }
 
     @IsTest
@@ -51,6 +53,7 @@ private class PortalAdditionsTest {
     @IsTest
     static void chequeBookRequestIssueAndStop() {
         setup(1000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Id bookId = ChequeController.requestChequeBook(acc.Id, 10);
         try {
             ChequeController.requestChequeBook(acc.Id, 10);
@@ -58,9 +61,7 @@ private class PortalAdditionsTest {
         } catch (Exception e) {
             System.assert(String.isNotBlank(e.getMessage()));
         }
-        System.runAs(TestDataFactory.staffUser('SmartBank_Employee')) {
-            System.assertEquals(10, StaffOperationsController.issueChequeBook(bookId));
-        }
+        System.assertEquals(10, StaffOperationsController.issueChequeBook(bookId));
         System.assertEquals(10, [SELECT COUNT() FROM Cheque__c WHERE Cheque_Book__c = :bookId]);
         System.assertEquals('Issued', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :bookId].Status__c);
         List<ChequeController.ChequeView> views = ChequeController.getMyCheques();
@@ -68,6 +69,7 @@ private class PortalAdditionsTest {
         ChequeController.stopCheque(views[0].id, 'Lost');
         System.assertEquals('Stopped', [SELECT Status__c FROM Cheque__c WHERE Id = :views[0].id].Status__c);
         System.assertEquals(1, ChequeController.getMyChequeBooks().size());
+        }
     }
 
     @IsTest
@@ -104,6 +106,7 @@ private class PortalAdditionsTest {
     @IsTest
     static void depositsPreviewOpenAndList() {
         setup(50000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Map<String, Object> q = DepositController.preview('FD', 10000, 12);
         System.assert((Decimal) q.get('maturityAmount') > 10000);
         DepositController.openFixedDeposit(acc.Id, 10000, 12, 'KEY-FD-1');
@@ -111,30 +114,35 @@ private class PortalAdditionsTest {
         List<DepositController.DepositView> list1 = DepositController.getMyDeposits();
         System.assertEquals(2, list1.size());
         System.assert(TestDataFactory.balance(acc.Id) <= 40000, 'FD principal must be debited');
+        }
     }
 
     @IsTest
     static void cardLifecycle() {
         setup(1000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Id cardId = CardController.requestCard(acc.Id);
         List<CardController.CardView> cards = CardController.getMyCards();
         System.assertEquals(1, cards.size());
         System.assert(cards[0].maskedNumber.startsWith('XXXX'));
-        Bank_Card__c c = [SELECT Status__c FROM Bank_Card__c WHERE Id = :cardId];
-        if (c.Status__c == 'Issued') {
-            CardController.activateCard(cardId);
-        }
+        System.assertEquals('Requested', cards[0].status);
+        update new Bank_Card__c(Id = cardId, Status__c = 'Issued');   // staff issues the requested card
+        CardController.activateCard(cardId);
+        System.assertEquals('Active', [SELECT Status__c FROM Bank_Card__c WHERE Id = :cardId].Status__c);
         CardController.blockCard(cardId, 'Lost');
         System.assertEquals('Blocked', [SELECT Status__c FROM Bank_Card__c WHERE Id = :cardId].Status__c);
+        }
     }
 
     @IsTest
     static void billPaymentAndList() {
         setup(5000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         BillPaymentController.BillView v = BillPaymentController.payBill(acc.Id, 'Electricity', 'City Power', 'C-1001', 250, 'BILL-KEY-1');
         System.assertEquals(250, v.amount);
         System.assertEquals(1, BillPaymentController.getMyBillPayments().size());
         System.assertEquals(4750, TestDataFactory.balance(acc.Id));
+        }
     }
 
     @IsTest
@@ -183,12 +191,14 @@ private class PortalAdditionsTest {
     @IsTest
     static void notificationsListAndMarkRead() {
         setup(0);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Notification__c n = NotificationService.build(cust.Id, 'Hello', 'Body', 'In-App', null, 'T-1');
         n.Status__c = 'Delivered';
         insert n;
         System.assertEquals(1, NotificationController.getMyNotifications().size());
         NotificationController.markAllRead();
         System.assertEquals(true, [SELECT Is_Read__c FROM Notification__c WHERE Id = :n.Id].Is_Read__c);
+        }
     }
 
     @IsTest
@@ -208,8 +218,10 @@ private class PortalAdditionsTest {
     @IsTest
     static void opsMetricsReturn() {
         setup(1000);
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         OpsDashboardController.Metrics m = OpsDashboardController.getMetrics();
         System.assertNotEquals(null, m.generatedAt);
         System.assert(!m.accountsByStatus.isEmpty());
+        }
     }
 }

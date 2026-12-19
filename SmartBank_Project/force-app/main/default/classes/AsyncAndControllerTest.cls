@@ -135,6 +135,7 @@ private class AsyncAndControllerTest {
         Bank_Account__c accB = TestDataFactory.account(b.Id, br.Id, 900);
 
         CustomerContext.contactIdOverride = a.Id;
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         List<SmartBankAccountController.AccountView> mine = SmartBankAccountController.getMyAccounts();
         Assert.areEqual(1, mine.size());
         Assert.areEqual(accA.Id, mine[0].id);
@@ -147,14 +148,14 @@ private class AsyncAndControllerTest {
             Assert.isTrue(e.getMessage().contains('not available'));
         }
 
-        TransactionController.TransferInput in_var = new TransactionController.TransferInput();
-        in_var.fromAccountId = accB.Id;
-        in_var.mode = 'INTERNAL';
-        in_var.toAccountNumber = accA.Account_Number__c;
-        in_var.amount = 10;
-        in_var.idempotencyKey = 'iso1';
+        TransactionController.TransferInput inVar = new TransactionController.TransferInput();
+        inVar.fromAccountId = accB.Id;
+        inVar.mode = 'INTERNAL';
+        inVar.toAccountNumber = accA.Account_Number__c;
+        inVar.amount = 10;
+        inVar.idempotencyKey = 'iso1';
         try {
-            TransactionController.submitTransfer(in_var);
+            TransactionController.submitTransfer(inVar);
             Assert.fail('Cannot transfer from another customer account');
         } catch (AuraHandledException e) {
             Assert.isTrue(e.getMessage().contains('not available'));
@@ -167,6 +168,7 @@ private class AsyncAndControllerTest {
         } catch (AuraHandledException e) {
             Assert.isNotNull(e.getMessage());
         }
+        }
     }
 
     @IsTest
@@ -177,13 +179,13 @@ private class AsyncAndControllerTest {
         Bank_Account__c accA = TestDataFactory.account(a.Id, br.Id, 500);
         Bank_Account__c accB = TestDataFactory.account(b.Id, br.Id, 0);
         CustomerContext.contactIdOverride = a.Id;
-        TransactionController.TransferInput in_var = new TransactionController.TransferInput();
-        in_var.fromAccountId = accA.Id;
-        in_var.mode = 'INTERNAL';
-        in_var.toAccountNumber = accB.Account_Number__c;
-        in_var.amount = 120.50;
-        in_var.idempotencyKey = 'ctl1';
-        TransactionController.TransferReceipt r = TransactionController.submitTransfer(in_var);
+        TransactionController.TransferInput inVar = new TransactionController.TransferInput();
+        inVar.fromAccountId = accA.Id;
+        inVar.mode = 'INTERNAL';
+        inVar.toAccountNumber = accB.Account_Number__c;
+        inVar.amount = 120.50;
+        inVar.idempotencyKey = 'ctl1';
+        TransactionController.TransferReceipt r = TransactionController.submitTransfer(inVar);
         Assert.areEqual('Posted', r.status);
         Assert.isNotNull(r.reference);
         List<StatementService.StatementRow> rows = TransactionController.getTransactions(accA.Id, null, null, null, null, 10, 0);
@@ -205,6 +207,7 @@ private class AsyncAndControllerTest {
         Bank_Branch__c br = TestDataFactory.branch();
         Contact a = TestDataFactory.customer('Za');
         CustomerContext.contactIdOverride = a.Id;
+        System.runAs(TestDataFactory.staffUser('SmartBank_Admin')) {
         Assert.areEqual(1, AccountApplicationController.getBranches().size());
         Id appId = AccountApplicationController.submitApplication('Savings', br.Id, 'N', 'Mother', true);
         Assert.isNotNull(appId);
@@ -220,6 +223,7 @@ private class AsyncAndControllerTest {
             Assert.fail('Duplicate open application');
         } catch (AuraHandledException e) {
             Assert.isTrue(e.getMessage().contains('open'));
+        }
         }
     }
 
