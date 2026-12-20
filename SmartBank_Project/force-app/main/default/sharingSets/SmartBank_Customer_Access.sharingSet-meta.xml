@@ -2,19 +2,31 @@
 <SharingSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <accessMappings>
         <accessLevel>Read</accessLevel>
+        <object>Account_Application__c</object>
+        <objectField>Customer__c</objectField>
+        <userField>Contact</userField>
+    </accessMappings>
+    <accessMappings>
+        <accessLevel>Read</accessLevel>
         <object>Bank_Account__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>Transaction__c</object>
+        <object>Bank_Card__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
         <object>Beneficiary__c</object>
+        <objectField>Customer__c</objectField>
+        <userField>Contact</userField>
+    </accessMappings>
+    <accessMappings>
+        <accessLevel>Read</accessLevel>
+        <object>Bill_Payment__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
@@ -32,31 +44,19 @@
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>Loan__c</object>
-        <objectField>Customer__c</objectField>
-        <userField>Contact</userField>
-    </accessMappings>
-    <accessMappings>
-        <accessLevel>Read</accessLevel>
         <object>Fixed_Deposit__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>Recurring_Deposit__c</object>
+        <object>KYC_Document__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>Bank_Card__c</object>
-        <objectField>Customer__c</objectField>
-        <userField>Contact</userField>
-    </accessMappings>
-    <accessMappings>
-        <accessLevel>Read</accessLevel>
-        <object>Bill_Payment__c</object>
+        <object>Loan__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
@@ -68,13 +68,13 @@
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>Account_Application__c</object>
+        <object>Recurring_Deposit__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>
     <accessMappings>
         <accessLevel>Read</accessLevel>
-        <object>KYC_Document__c</object>
+        <object>Transaction__c</object>
         <objectField>Customer__c</objectField>
         <userField>Contact</userField>
     </accessMappings>

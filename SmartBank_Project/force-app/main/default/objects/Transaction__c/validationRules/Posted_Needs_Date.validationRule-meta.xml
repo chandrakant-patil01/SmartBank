@@ -3,6 +3,6 @@
     <fullName>Posted_Needs_Date</fullName>
     <active>true</active>
     <description>A posted transaction needs a posted date.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Posted"), ISBLANK(Posted_Date__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Posted&quot;), ISBLANK(Posted_Date__c))</errorConditionFormula>
     <errorMessage>Posted transactions must have a posted date.</errorMessage>
 </ValidationRule>

@@ -3,6 +3,6 @@
     <fullName>Stop_Reason_Required</fullName>
     <active>true</active>
     <description>A stopped cheque needs a reason.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Stopped"), ISBLANK(Stop_Reason__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Stopped&quot;), ISBLANK(Stop_Reason__c))</errorConditionFormula>
     <errorMessage>Provide a reason to stop this cheque.</errorMessage>
 </ValidationRule>

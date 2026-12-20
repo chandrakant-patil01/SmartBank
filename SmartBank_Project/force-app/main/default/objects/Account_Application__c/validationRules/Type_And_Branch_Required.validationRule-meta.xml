@@ -3,6 +3,6 @@
     <fullName>Type_And_Branch_Required</fullName>
     <active>true</active>
     <description>Type and branch are required once submitted.</description>
-    <errorConditionFormula>AND(NOT(ISPICKVAL(Status__c,"Draft")), OR(ISPICKVAL(Account_Type__c,""), ISBLANK(Branch__c)))</errorConditionFormula>
+    <errorConditionFormula>AND(NOT(ISPICKVAL(Status__c,&quot;Draft&quot;)), OR(ISPICKVAL(Account_Type__c,&quot;&quot;), ISBLANK(Branch__c)))</errorConditionFormula>
     <errorMessage>Account type and branch are required.</errorMessage>
 </ValidationRule>

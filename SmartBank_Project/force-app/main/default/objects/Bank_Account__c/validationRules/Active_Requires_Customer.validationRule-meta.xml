@@ -3,6 +3,6 @@
     <fullName>Active_Requires_Customer</fullName>
     <active>true</active>
     <description>An active account must belong to a customer.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Active"), ISBLANK(Customer__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Active&quot;), ISBLANK(Customer__c))</errorConditionFormula>
     <errorMessage>An active account must be linked to a customer.</errorMessage>
 </ValidationRule>

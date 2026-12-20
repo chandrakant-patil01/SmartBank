@@ -3,6 +3,6 @@
     <fullName>Notes_Required_On_Rejection</fullName>
     <active>true</active>
     <description>Rejecting needs a reason.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Rejected"), ISBLANK(Review_Notes__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Rejected&quot;), ISBLANK(Review_Notes__c))</errorConditionFormula>
     <errorMessage>Review notes are required when rejecting an application.</errorMessage>
 </ValidationRule>

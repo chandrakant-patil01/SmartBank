@@ -3,6 +3,6 @@
     <fullName>Failed_Needs_Reason</fullName>
     <active>true</active>
     <description>A failed transaction needs a reason.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Failed"), ISBLANK(Failure_Reason__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Failed&quot;), ISBLANK(Failure_Reason__c))</errorConditionFormula>
     <errorMessage>Provide a failure reason.</errorMessage>
 </ValidationRule>

@@ -3,6 +3,6 @@
     <fullName>Notes_On_Resolution</fullName>
     <active>true</active>
     <description>Resolving needs notes.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Resolved"), ISBLANK(Notes__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Resolved&quot;), ISBLANK(Notes__c))</errorConditionFormula>
     <errorMessage>Add notes explaining the resolution.</errorMessage>
 </ValidationRule>

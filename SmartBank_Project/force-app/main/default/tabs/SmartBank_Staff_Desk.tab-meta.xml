@@ -2,5 +2,5 @@
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPage>SmartBank_Staff_Desk</flexiPage>
     <label>Staff Desk</label>
-    <motif>Custom9: Building</motif>
+    <motif>Custom9: Lightning</motif>
 </CustomTab>

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Account_Number_Masked__c</fullName>
-    <formula>"XXXXXX" &amp; RIGHT(Account_Number__c, 4)</formula>
+    <externalId>false</externalId>
+    <formula>&quot;XXXXXX&quot; &amp; RIGHT(Account_Number__c, 4)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Account Number (Masked)</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
+    <unique>false</unique>
 </CustomField>

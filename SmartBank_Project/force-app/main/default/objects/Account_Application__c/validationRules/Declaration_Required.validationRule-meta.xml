@@ -3,6 +3,6 @@
     <fullName>Declaration_Required</fullName>
     <active>true</active>
     <description>A submitted application needs the declaration accepted.</description>
-    <errorConditionFormula>AND(NOT(ISPICKVAL(Status__c,"Draft")), NOT(ISPICKVAL(Status__c,"Cancelled")), Declaration_Accepted__c = false)</errorConditionFormula>
+    <errorConditionFormula>AND(NOT(ISPICKVAL(Status__c,&quot;Draft&quot;)), NOT(ISPICKVAL(Status__c,&quot;Cancelled&quot;)), Declaration_Accepted__c = false)</errorConditionFormula>
     <errorMessage>The declaration must be accepted before the application can proceed.</errorMessage>
 </ValidationRule>

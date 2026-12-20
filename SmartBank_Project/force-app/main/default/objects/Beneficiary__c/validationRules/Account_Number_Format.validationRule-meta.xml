@@ -3,6 +3,6 @@
     <fullName>Account_Number_Format</fullName>
     <active>true</active>
     <description>Beneficiary account number must be 9-18 digits.</description>
-    <errorConditionFormula>AND(NOT(ISBLANK(Account_Number__c)), NOT(REGEX(Account_Number__c, "[0-9]{9,18}")))</errorConditionFormula>
+    <errorConditionFormula>AND(NOT(ISBLANK(Account_Number__c)), NOT(REGEX(Account_Number__c, &quot;[0-9]{9,18}&quot;)))</errorConditionFormula>
     <errorMessage>Account number must contain 9 to 18 digits.</errorMessage>
 </ValidationRule>

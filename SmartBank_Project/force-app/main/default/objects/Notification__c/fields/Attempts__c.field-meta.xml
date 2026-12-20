@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Attempts__c</fullName>
     <defaultValue>0</defaultValue>
+    <externalId>false</externalId>
     <label>Attempts</label>
     <precision>2</precision>
     <required>false</required>

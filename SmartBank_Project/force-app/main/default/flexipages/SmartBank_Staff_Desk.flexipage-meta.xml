@@ -3,13 +3,13 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>c:smartBankStaffDesk</componentName>
+                <componentName>smartBankStaffDesk</componentName>
                 <identifier>c_smartBankStaffDesk</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>c:smartBankOpsDashboard</componentName>
+                <componentName>smartBankOpsDashboard</componentName>
                 <identifier>c_smartBankOpsDashboard</identifier>
             </componentInstance>
         </itemInstances>

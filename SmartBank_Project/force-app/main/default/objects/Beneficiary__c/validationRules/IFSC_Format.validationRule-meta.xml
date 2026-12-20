@@ -3,6 +3,6 @@
     <fullName>IFSC_Format</fullName>
     <active>true</active>
     <description>IFSC must match the standard pattern.</description>
-    <errorConditionFormula>AND(NOT(ISBLANK(IFSC_Code__c)), NOT(REGEX(IFSC_Code__c, "[A-Z]{4}0[A-Z0-9]{6}")))</errorConditionFormula>
+    <errorConditionFormula>AND(NOT(ISBLANK(IFSC_Code__c)), NOT(REGEX(IFSC_Code__c, &quot;[A-Z]{4}0[A-Z0-9]{6}&quot;)))</errorConditionFormula>
     <errorMessage>Enter a valid IFSC code, for example ABCD0123456.</errorMessage>
 </ValidationRule>

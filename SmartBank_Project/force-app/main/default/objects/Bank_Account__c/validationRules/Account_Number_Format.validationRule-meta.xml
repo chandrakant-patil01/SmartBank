@@ -3,6 +3,6 @@
     <fullName>Account_Number_Format</fullName>
     <active>true</active>
     <description>Account number must be 12-16 digits.</description>
-    <errorConditionFormula>AND(NOT(ISBLANK(Account_Number__c)), NOT(REGEX(Account_Number__c, "[0-9]{12,16}")))</errorConditionFormula>
+    <errorConditionFormula>AND(NOT(ISBLANK(Account_Number__c)), NOT(REGEX(Account_Number__c, &quot;[0-9]{12,16}&quot;)))</errorConditionFormula>
     <errorMessage>Account number must contain 12 to 16 digits.</errorMessage>
 </ValidationRule>

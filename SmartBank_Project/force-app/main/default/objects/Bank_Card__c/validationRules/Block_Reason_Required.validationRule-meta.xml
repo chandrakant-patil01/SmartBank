@@ -3,6 +3,6 @@
     <fullName>Block_Reason_Required</fullName>
     <active>true</active>
     <description>A blocked card needs a reason.</description>
-    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Blocked"), ISBLANK(Block_Reason__c))</errorConditionFormula>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,&quot;Blocked&quot;), ISBLANK(Block_Reason__c))</errorConditionFormula>
     <errorMessage>Provide a block reason.</errorMessage>
 </ValidationRule>

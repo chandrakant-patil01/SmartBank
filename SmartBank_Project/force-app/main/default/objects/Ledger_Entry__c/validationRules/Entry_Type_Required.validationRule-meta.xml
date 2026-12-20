@@ -3,6 +3,6 @@
     <fullName>Entry_Type_Required</fullName>
     <active>true</active>
     <description>Debit or Credit is required.</description>
-    <errorConditionFormula>ISPICKVAL(Entry_Type__c,"")</errorConditionFormula>
+    <errorConditionFormula>ISPICKVAL(Entry_Type__c,&quot;&quot;)</errorConditionFormula>
     <errorMessage>Entry type (Debit or Credit) is required.</errorMessage>
 </ValidationRule>
