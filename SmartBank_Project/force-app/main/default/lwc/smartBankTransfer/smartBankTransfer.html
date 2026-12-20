@@ -1,7 +1,7 @@
 <template>
     <lightning-card title="Transfer money (simulation)" icon-name="standard:currency">
         <div class="slds-p-horizontal_medium">
-            <p class="slds-text-color_weak slds-m-bottom_small">Simulated transfer. No real money moves and no real payment network is used.</p>
+           <!-- <p class="slds-text-color_weak slds-m-bottom_small">Simulated transfer. No real money moves and no real payment network is used.</p>-->
 
             <template if:true={error}>
                 <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
@@ -34,7 +34,7 @@
             <lightning-input name="remarks" label="Remarks (optional)" maxlength="100" value={remarks} onchange={handleChange}></lightning-input>
 
             <div class="slds-m-top_medium slds-m-bottom_medium">
-                <lightning-button variant="brand" label="Send (simulated)" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
+                <lightning-button variant="brand" label="Send Money" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
                 <template if:true={isSubmitting}>
                     <lightning-spinner alternative-text="Submitting" size="small"></lightning-spinner>
                 </template>

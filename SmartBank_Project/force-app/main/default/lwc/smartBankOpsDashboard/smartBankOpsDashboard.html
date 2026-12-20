@@ -1,5 +1,5 @@
 <template>
-    <lightning-card title="Operations dashboard (simulation)" icon-name="standard:dashboard">
+    <lightning-card title="Operations dashboard" icon-name="standard:dashboard">
         <lightning-button slot="actions" label="Refresh" onclick={refresh} disabled={isLoading}></lightning-button>
         <div class="slds-p-horizontal_medium">
             <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
