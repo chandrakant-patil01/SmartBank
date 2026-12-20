@@ -14,6 +14,7 @@
     </columns>
     <format>Summary</format>
     <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
         <field>Loan__c.Status__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
@@ -27,4 +28,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Loan__c.Disbursed_Date__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

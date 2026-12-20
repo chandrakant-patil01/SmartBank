@@ -23,6 +23,7 @@
             <operator>equals</operator>
             <value>Maturity Review</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Tabular</format>
     <name>Fixed Deposits in Maturity Review</name>
@@ -33,4 +34,10 @@
     <reportType>CustomEntity$Fixed_Deposit__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Fixed_Deposit__c.Maturity_Date__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

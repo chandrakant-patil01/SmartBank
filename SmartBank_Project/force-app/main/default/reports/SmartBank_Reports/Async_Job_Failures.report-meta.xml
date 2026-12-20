@@ -26,6 +26,7 @@
             <operator>equals</operator>
             <value>Failed</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Tabular</format>
     <name>Async Job Failures</name>
@@ -36,4 +37,10 @@
     <reportType>CustomEntity$Async_Job_Log__c</reportType>
     <scope>organization</scope>
     <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Async_Job_Log__c.Run_At__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

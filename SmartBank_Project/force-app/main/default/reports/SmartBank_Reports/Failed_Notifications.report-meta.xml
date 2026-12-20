@@ -20,9 +20,11 @@
             <operator>equals</operator>
             <value>Failed</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
         <field>Notification__c.Channel__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
@@ -36,4 +38,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Notification__c.Delivered_At__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

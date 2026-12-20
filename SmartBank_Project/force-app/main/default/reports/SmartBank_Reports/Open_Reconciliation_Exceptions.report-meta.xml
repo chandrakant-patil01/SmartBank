@@ -26,9 +26,11 @@
             <operator>notEqual</operator>
             <value>Resolved</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
         <field>Reconciliation_Exception__c.Status__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
@@ -42,4 +44,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Reconciliation_Exception__c.Run_Date__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

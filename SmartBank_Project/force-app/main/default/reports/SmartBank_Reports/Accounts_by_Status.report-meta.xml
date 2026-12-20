@@ -14,6 +14,7 @@
     </columns>
     <format>Summary</format>
     <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
         <field>Bank_Account__c.Status__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
@@ -27,4 +28,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Bank_Account__c.Last_Activity_Date__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
 </Report>

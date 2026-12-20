@@ -23,9 +23,11 @@
             <operator>equals</operator>
             <value>Posted</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
         <field>Transaction__c.Transaction_Type__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
