@@ -1,7 +1,7 @@
 import { LightningElement } from 'lwc';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import getMyBeneficiaries from '@salesforce/apex/BeneficiaryController.getMyBeneficiaries';
-import submitTransfer from '@salesforce/apex/TransactionController.submitTransfer';
+import submitTransferValues from '@salesforce/apex/TransactionController.submitTransferValues';
 
 const MODES = [
     { label: 'Within SmartBank (internal)', value: 'INTERNAL' },
@@ -53,7 +53,8 @@ export default class SmartBankTransfer extends LightningElement {
     }
 
     handleChange(event) {
-        const { name, value } = event.target;
+        const name = event.target.name;
+        const value = event.detail && event.detail.value !== undefined ? event.detail.value : event.target.value;
         if (name === 'from') this.fromAccountId = value;
         else if (name === 'mode') this.mode = value;
         else if (name === 'toAccountNumber') this.toAccountNumber = value;
@@ -70,19 +71,24 @@ export default class SmartBankTransfer extends LightningElement {
         if (!valid) {
             return;
         }
+        // Fall back to the account shown in the box if the change event was missed.
+        const fromBox = this.template.querySelector('lightning-combobox[name="from"]');
+        const fromId = this.fromAccountId || (fromBox && fromBox.value) || null;
+        if (!fromId) {
+            this.error = 'Please choose the account to transfer from.';
+            return;
+        }
         this.isSubmitting = true;
         try {
             // UI validation is a convenience only; the server re-validates everything.
-            this.receipt = await submitTransfer({
-                input: {
-                    fromAccountId: this.fromAccountId,
-                    mode: this.mode,
-                    toAccountNumber: this.isInternal ? this.toAccountNumber : null,
-                    beneficiaryId: this.isInternal ? null : this.beneficiaryId,
-                    amount: Number(this.amount),
-                    remarks: this.remarks,
-                    idempotencyKey: this.requestKey
-                }
+            this.receipt = await submitTransferValues({
+                fromAccountId: fromId,
+                mode: this.mode,
+                toAccountNumber: this.isInternal ? this.toAccountNumber : null,
+                beneficiaryId: this.isInternal ? null : this.beneficiaryId,
+                amount: Number(this.amount),
+                remarks: this.remarks,
+                idempotencyKey: this.requestKey
             });
             this.requestKey = this.newKey();           // new action => new request reference
             this.amount = undefined;

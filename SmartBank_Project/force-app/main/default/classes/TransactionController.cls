@@ -54,6 +54,29 @@ public with sharing class TransactionController {
         }
     }
 
+    /**
+     * Same as submitTransfer but takes plain values. Used by the portal screen because plain parameters
+     * always arrive intact, whereas a nested wrapper object can arrive empty in some Experience Cloud setups.
+     */
+    @AuraEnabled
+    public static TransferReceipt submitTransferValues(String fromAccountId, String mode, String toAccountNumber,
+                                                       String beneficiaryId, Decimal amount, String remarks,
+                                                       String idempotencyKey) {
+        TransferInput i = new TransferInput();
+        try {
+            i.fromAccountId = String.isBlank(fromAccountId) ? null : Id.valueOf(fromAccountId);
+            i.beneficiaryId = String.isBlank(beneficiaryId) ? null : Id.valueOf(beneficiaryId);
+        } catch (Exception e) {
+            throw ControllerSupport.wrap(new BankingException('The selected account or beneficiary is not valid. Refresh the page and try again.'));
+        }
+        i.mode = mode;
+        i.toAccountNumber = toAccountNumber;
+        i.amount = amount;
+        i.remarks = remarks;
+        i.idempotencyKey = idempotencyKey;
+        return submitTransfer(i);
+    }
+
     @AuraEnabled
     public static List<StatementService.StatementRow> getTransactions(Id accountId, Date fromDate, Date toDate,
                                                                        String typeFilter, String statusFilter,
