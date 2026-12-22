@@ -60,8 +60,8 @@ private class StaffApprovalTest {
         System.runAs(emp) {
             StaffApprovalController.decide(book.Id, 'approve', null);
             System.assertEquals('Issued', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :book.Id].Status__c);
-            Cheque__c chq = [SELECT Cheque_Number__c FROM Cheque__c WHERE Cheque_Book__c = :book.Id LIMIT 1];
-            ChequeService.submitForManager(chq.Cheque_Number__c, TestDataFactory.reload(drawer.Id).Account_Number__c, 100, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
+            Cheque__c chq = [SELECT Name FROM Cheque__c WHERE Cheque_Book__c = :book.Id LIMIT 1];
+            ChequeService.submitForManager(chq.Name, 100, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
             System.assertEquals(1, [SELECT COUNT() FROM Cheque__c WHERE Status__c = 'Deposited']);
         }
         Id chqId = [SELECT Id FROM Cheque__c WHERE Status__c = 'Deposited' LIMIT 1].Id;

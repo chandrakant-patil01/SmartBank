@@ -47,10 +47,9 @@
                     </div>
                 </lightning-tab>
                 <lightning-tab label="Processing">
-                    <div class="sb-panel sb-panel-sky">
+                    <div if:true={showSubmitCheque} class="sb-panel sb-panel-sky">
                         <div class="sb-panel-title">Submit a cheque to the manager</div>
-                        <lightning-input name="chqNumber" label="Cheque number" value={chqNumber} onchange={handleChange}></lightning-input>
-                        <lightning-input name="chqDrawer" label="Drawn on account number" value={chqDrawer} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqNumber" label="Cheque record number" placeholder="Record number shown on the cheque record" value={chqNumber} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqAmount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={chqAmount} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqPayee" label="Payee name" maxlength="120" value={chqPayee} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqDeposit" label="Account to credit (account number)" value={chqDeposit} onchange={handleChange}></lightning-input>

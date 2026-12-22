@@ -4,6 +4,8 @@ import cashWithdrawal from '@salesforce/apex/StaffOperationsController.cashWithd
 import reverseTransaction from '@salesforce/apex/StaffOperationsController.reverseTransaction';
 import disburseLoan from '@salesforce/apex/StaffOperationsController.disburseLoan';
 import clearCheque from '@salesforce/apex/StaffOperationsController.clearCheque';
+import hasCash from '@salesforce/customPermission/Post_Cash_Operations';
+import isManager from '@salesforce/customPermission/Approve_Manager_Level';
 import submitCheque from '@salesforce/apex/StaffOperationsController.submitCheque';
 import issueChequeBook from '@salesforce/apex/StaffOperationsController.issueChequeBook';
 import processDepositMaturity from '@salesforce/apex/StaffOperationsController.processDepositMaturity';
@@ -20,7 +22,6 @@ export default class SmartBankStaffDesk extends LightningElement {
     bookId = '';
     depositId = '';
     chqNumber = '';
-    chqDrawer = '';
     chqAmount;
     chqPayee = '';
     chqDeposit = '';
@@ -31,6 +32,11 @@ export default class SmartBankStaffDesk extends LightningElement {
     isBusy = false;
     requestKey = this.newKey();
 
+    // Only employees (cash permission, no manager permission) see the cheque submission box.
+    get showSubmitCheque() {
+        return hasCash === true && isManager !== true;
+    }
+
     handleChange(event) {
         const { name, value } = event.target;
         if (name === 'op') this.operation = value;
@@ -38,7 +44,7 @@ export default class SmartBankStaffDesk extends LightningElement {
         else if (name === 'amount') this.amount = value;
         else if (name === 'reference') this.reference = value;
         else if (name === 'txnRef') this.txnRef = value;
-        else if (['loanId', 'chequeId', 'bookId', 'depositId', 'chqNumber', 'chqDrawer', 'chqAmount', 'chqPayee', 'chqDeposit'].includes(name)) this[name] = value;
+        else if (['loanId', 'chequeId', 'bookId', 'depositId', 'chqNumber', 'chqAmount', 'chqPayee', 'chqDeposit'].includes(name)) this[name] = value;
         else if (name === 'reason') this.reason = value;
     }
 
@@ -61,8 +67,7 @@ export default class SmartBankStaffDesk extends LightningElement {
         this.info = undefined;
         await this.run(async () => {
             this.info = await submitCheque({
-                chequeNumber: this.chqNumber,
-                drawerAccountNumber: this.chqDrawer,
+                chequeRecordNumber: this.chqNumber,
                 amount: Number(this.chqAmount),
                 payee: this.chqPayee,
                 depositAccountNumber: this.chqDeposit

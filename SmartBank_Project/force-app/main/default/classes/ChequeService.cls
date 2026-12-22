@@ -68,28 +68,31 @@ public without sharing class ChequeService {
         StaffAlertService.notifyStaff('Cheque book approved', 'A cheque book is approved and ready to issue.', bookId, false);
     }
 
-    /** Employee step: record a presented cheque and send it to a manager for clearing. */
-    public static void submitForManager(String chequeNumber, String drawerAccountNumber, Decimal amount, String payee, String depositAccountNumber) {
+    /** Employee step: record a presented cheque (by its record number) and send it to a manager for clearing. */
+    public static void submitForManager(String chequeRecordNumber, Decimal amount, String payee, String depositAccountNumber) {
         BankingConstants.requirePermission(BankingConstants.PERM_CASH, 'You do not have permission to process cheques.');
-        if (String.isBlank(chequeNumber) || String.isBlank(drawerAccountNumber) || String.isBlank(depositAccountNumber)) {
-            throw new BankingException('Enter the cheque number, the account it is drawn on and the account to credit.');
+        if (BankingConstants.hasPermission(BankingConstants.PERM_MANAGER)) {
+            throw new BankingException('Cheques are submitted by employees. Managers clear them from the Approval queue.');
+        }
+        if (String.isBlank(chequeRecordNumber) || String.isBlank(depositAccountNumber)) {
+            throw new BankingException('Enter the cheque record number and the account to credit.');
         }
         if (amount == null || amount <= 0) {
             throw new BankingException('Enter an amount greater than zero.');
         }
-        if (drawerAccountNumber.trim() == depositAccountNumber.trim()) {
-            throw new BankingException('The cheque cannot be deposited into the account it is drawn on.');
-        }
         List<Cheque__c> rows = [
-            SELECT Id, Status__c FROM Cheque__c
-            WHERE Cheque_Number__c = :chequeNumber.trim() AND Bank_Account__r.Account_Number__c = :drawerAccountNumber.trim()
+            SELECT Id, Status__c, Cheque_Number__c, Bank_Account__r.Account_Number__c FROM Cheque__c
+            WHERE Name = :chequeRecordNumber.trim()
             LIMIT 1 FOR UPDATE
         ];
         if (rows.isEmpty()) {
-            throw new BankingException('No cheque with that number was found for that account.');
+            throw new BankingException('No cheque with that record number was found.');
         }
         if (rows[0].Status__c != 'Issued') {
             throw new BankingException('Only an issued cheque can be submitted (current status: ' + rows[0].Status__c + ').');
+        }
+        if (rows[0].Bank_Account__r.Account_Number__c == depositAccountNumber.trim()) {
+            throw new BankingException('The cheque cannot be deposited into the account it is drawn on.');
         }
         List<Bank_Account__c> dep = [SELECT Id FROM Bank_Account__c WHERE Account_Number__c = :depositAccountNumber.trim() AND Status__c = 'Active' LIMIT 1];
         if (dep.isEmpty()) {
@@ -98,7 +101,7 @@ public without sharing class ChequeService {
         update new Cheque__c(Id = rows[0].Id, Amount__c = amount, Payee_Name__c = payee == null ? null : payee.left(120),
                              Deposit_Account__c = dep[0].Id, Status__c = 'Deposited');
         AuditService.log('CHEQUE_SUBMITTED', 'Cheque__c', rows[0].Id, 'Submitted for manager clearing', 'Info');
-        StaffAlertService.notifyStaff('Cheque waiting for clearing', 'Cheque ' + chequeNumber.trim() + ' for INR ' + amount + ' needs manager approval.', rows[0].Id, true);
+        StaffAlertService.notifyStaff('Cheque waiting for clearing', 'Cheque ' + chequeRecordNumber.trim() + ' for INR ' + amount + ' needs manager approval.', rows[0].Id, true);
     }
 
     /** Manager step: Deposited -> Under Clearing -> Cleared (money moves). */
@@ -168,6 +171,36 @@ public without sharing class ChequeService {
         c.Status__c = 'Bounced';
         c.Stop_Reason__c = reason == null ? null : reason.left(255);
         update c;
+        notifyBounce(chequeId, reason);
+    }
+
+    /** Tells the drawer (and the depositor) on the customer site that a cheque was returned unpaid. */
+    private static void notifyBounce(Id chequeId, String reason) {
+        try {
+            Cheque__c q = [
+                SELECT Id, Cheque_Number__c, Amount__c, Customer__c, Deposit_Account__r.Customer__c
+                FROM Cheque__c WHERE Id = :chequeId
+            ];
+            String why = String.isBlank(reason) ? '' : ' Reason: ' + reason.left(200);
+            String amt = q.Amount__c == null ? '' : ' for INR ' + q.Amount__c;
+            List<Notification__c> notes = new List<Notification__c>();
+            if (q.Customer__c != null) {
+                notes.add(NotificationService.build(q.Customer__c, 'Cheque bounced',
+                    'Your cheque no. ' + q.Cheque_Number__c + amt + ' was returned unpaid.' + why,
+                    'In-App', chequeId, 'CHEQUE-BOUNCE-' + chequeId + '-DRAWER'));
+            }
+            Id depositor = q.Deposit_Account__r == null ? null : q.Deposit_Account__r.Customer__c;
+            if (depositor != null && depositor != q.Customer__c) {
+                notes.add(NotificationService.build(depositor, 'Deposited cheque bounced',
+                    'The cheque no. ' + q.Cheque_Number__c + amt + ' you deposited was returned unpaid.' + why,
+                    'In-App', chequeId, 'CHEQUE-BOUNCE-' + chequeId + '-PAYEE'));
+            }
+            if (!notes.isEmpty()) {
+                NotificationService.queue(notes);
+            }
+        } catch (Exception e) {
+            System.debug(LoggingLevel.WARN, 'Bounce notification not queued: ' + e.getMessage());
+        }
     }
 
     /** Clears a cheque that is Under Clearing: debits the drawer, credits the deposit account. */

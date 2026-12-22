@@ -60,10 +60,10 @@ public with sharing class StaffOperationsController {
     }
 
     @AuraEnabled
-    public static String submitCheque(String chequeNumber, String drawerAccountNumber, Decimal amount, String payee, String depositAccountNumber) {
+    public static String submitCheque(String chequeRecordNumber, Decimal amount, String payee, String depositAccountNumber) {
         try {
-            ChequeService.submitForManager(chequeNumber, drawerAccountNumber, amount, payee, depositAccountNumber);
-            return 'Cheque ' + chequeNumber + ' sent to a manager for clearing.';
+            ChequeService.submitForManager(chequeRecordNumber, amount, payee, depositAccountNumber);
+            return 'Cheque ' + chequeRecordNumber + ' sent to a manager for clearing.';
         } catch (Exception e) {
             throw ControllerSupport.wrap(e);
         }

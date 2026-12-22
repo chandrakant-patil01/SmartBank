@@ -59,8 +59,8 @@ public with sharing class StaffApprovalController {
                 FROM Cheque__c WHERE Status__c = 'Deposited'
                 WITH USER_MODE ORDER BY CreatedDate LIMIT 100
             ]) {
-                QueueItem i = base(q.Id, 'Cheque clearing', q.Cheque_Number__c, q.Customer__r.Name, q.Status__c, q.CreatedDate);
-                i.summary = 'Cheque ' + q.Cheque_Number__c + (String.isBlank(q.Payee_Name__c) ? '' : ' payable to ' + q.Payee_Name__c);
+                QueueItem i = base(q.Id, 'Cheque clearing', q.Name, q.Customer__r.Name, q.Status__c, q.CreatedDate);
+                i.summary = 'Cheque no. ' + q.Cheque_Number__c + (String.isBlank(q.Payee_Name__c) ? '' : ' payable to ' + q.Payee_Name__c);
                 i.amount = q.Amount__c;
                 i.managerOnly = true;
                 i.canQuickDecide = isManager;
@@ -107,6 +107,7 @@ public with sharing class StaffApprovalController {
             Id customerId;
             String label;
             String word = approve ? 'approved' : 'rejected';
+            Boolean skipNotify = false;
 
             if (type == 'Loan__c') {
                 Loan__c l = [SELECT Id, Customer__c, Status__c FROM Loan__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
@@ -155,6 +156,7 @@ public with sharing class StaffApprovalController {
                 } else {
                     ChequeService.managerBounce(recordId, note);
                     word = 'returned unpaid';
+                    skipNotify = true;   // ChequeService.bounce already sent the bounce alert
                 }
             } else if (type == 'Bank_Card__c') {
                 Bank_Card__c c = [SELECT Id, Customer__c, Status__c FROM Bank_Card__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
@@ -174,7 +176,7 @@ public with sharing class StaffApprovalController {
 
             String decision = word;
             String body = 'Your ' + label + ' was ' + decision + '.' + (String.isBlank(note) ? '' : ' Note: ' + note.left(300));
-            NotificationService.queue(new List<Notification__c>{
+            if (!skipNotify) NotificationService.queue(new List<Notification__c>{
                 NotificationService.build(customerId, 'Your ' + label + ' was ' + decision, body, 'In-App', recordId, 'DECISION-' + recordId + '-' + decision)
             });
             AuditService.log('REQUEST_' + decision.toUpperCase().replace(' ', '_'), type, recordId, label + ' ' + decision, 'Info');
