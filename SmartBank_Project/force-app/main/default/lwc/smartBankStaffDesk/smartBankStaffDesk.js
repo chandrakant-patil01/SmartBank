@@ -23,6 +23,7 @@ export default class SmartBankStaffDesk extends LightningElement {
     depositId = '';
     chqNumber = '';
     chqAmount;
+    chqConfirm;
     chqPayee = '';
     chqDeposit = '';
     info;
@@ -44,7 +45,7 @@ export default class SmartBankStaffDesk extends LightningElement {
         else if (name === 'amount') this.amount = value;
         else if (name === 'reference') this.reference = value;
         else if (name === 'txnRef') this.txnRef = value;
-        else if (['loanId', 'chequeId', 'bookId', 'depositId', 'chqNumber', 'chqAmount', 'chqPayee', 'chqDeposit'].includes(name)) this[name] = value;
+        else if (['loanId', 'chequeId', 'bookId', 'depositId', 'chqNumber', 'chqAmount', 'chqConfirm', 'chqPayee', 'chqDeposit'].includes(name)) this[name] = value;
         else if (name === 'reason') this.reason = value;
     }
 
@@ -69,11 +70,13 @@ export default class SmartBankStaffDesk extends LightningElement {
             this.info = await submitCheque({
                 chequeRecordNumber: this.chqNumber,
                 amount: Number(this.chqAmount),
+                confirmAmount: Number(this.chqConfirm),
                 payee: this.chqPayee,
                 depositAccountNumber: this.chqDeposit
             });
             this.chqNumber = '';
             this.chqAmount = undefined;
+            this.chqConfirm = undefined;
             this.chqPayee = '';
             this.chqDeposit = '';
             return undefined;

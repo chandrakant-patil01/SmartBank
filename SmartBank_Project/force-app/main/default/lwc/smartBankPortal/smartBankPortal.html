@@ -1,10 +1,30 @@
 <template>
     <div class="slds-p-around_small">
-        <div class="sb-hero sb-hero-dark">
+        <div class="sb-hero sb-hero-dark sb-hero-profile" onkeydown={handleKeydown}>
             <div class="sb-hero-icon"><lightning-icon icon-name="utility:lock" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
-            <div>
+            <div class="sb-hero-text">
                 <div class="sb-hero-title">SmartBank</div>
-                <div class="sb-hero-sub"> Safe simulation. No real money moves.</div>
+                <div class="sb-hero-sub">Safe simulation. No real money moves.</div>
+            </div>
+            <div class="sb-profile">
+                <button class="sb-avatar" type="button" onclick={toggleMenu} aria-haspopup="true" aria-expanded={menuOpen} title={displayName}>
+                    {initials}
+                </button>
+                <div if:true={menuOpen} class="sb-profile-menu" role="dialog" aria-label="Profile">
+                    <div class="sb-profile-head">
+                        <div class="sb-avatar sb-avatar-lg">{initials}</div>
+                        <div>
+                            <div class="sb-profile-name">{displayName}</div>
+                            <div class="sb-profile-line">{displayEmail}</div>
+                        </div>
+                    </div>
+                    <div class="sb-profile-line">Signed in as</div>
+                    <div class="sb-profile-user">{displayUsername}</div>
+                    <div class="sb-actions">
+                        <lightning-button variant="brand" label="Log out" onclick={handleLogout}></lightning-button>
+                        <lightning-button label="Close" onclick={closeMenu}></lightning-button>
+                    </div>
+                </div>
             </div>
         </div>
         <lightning-tabset variant="scoped">

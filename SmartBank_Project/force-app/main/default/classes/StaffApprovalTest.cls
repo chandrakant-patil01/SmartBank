@@ -61,7 +61,13 @@ private class StaffApprovalTest {
             StaffApprovalController.decide(book.Id, 'approve', null);
             System.assertEquals('Issued', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :book.Id].Status__c);
             Cheque__c chq = [SELECT Name FROM Cheque__c WHERE Cheque_Book__c = :book.Id LIMIT 1];
-            ChequeService.submitForManager(chq.Name, 100, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
+            try {
+                ChequeService.submitForManager(chq.Name, 100, 90, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
+                System.assert(false, 'mismatched confirm amount must fail');
+            } catch (BankingException e) {
+                System.assert(e.getMessage().contains('do not match'));
+            }
+            ChequeService.submitForManager(chq.Name, 100, 100, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
             System.assertEquals(1, [SELECT COUNT() FROM Cheque__c WHERE Status__c = 'Deposited']);
         }
         Id chqId = [SELECT Id FROM Cheque__c WHERE Status__c = 'Deposited' LIMIT 1].Id;

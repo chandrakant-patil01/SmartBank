@@ -60,9 +60,9 @@ public with sharing class StaffOperationsController {
     }
 
     @AuraEnabled
-    public static String submitCheque(String chequeRecordNumber, Decimal amount, String payee, String depositAccountNumber) {
+    public static String submitCheque(String chequeRecordNumber, Decimal amount, Decimal confirmAmount, String payee, String depositAccountNumber) {
         try {
-            ChequeService.submitForManager(chequeRecordNumber, amount, payee, depositAccountNumber);
+            ChequeService.submitForManager(chequeRecordNumber, amount, confirmAmount, payee, depositAccountNumber);
             return 'Cheque ' + chequeRecordNumber + ' sent to a manager for clearing.';
         } catch (Exception e) {
             throw ControllerSupport.wrap(e);

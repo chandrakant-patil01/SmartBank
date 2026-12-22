@@ -144,8 +144,8 @@ public with sharing class StaffApprovalController {
                     throw new BankingException('This request has already been handled.');
                 }
             } else if (type == 'Cheque__c') {
-                Cheque__c q = [SELECT Id, Customer__c, Status__c FROM Cheque__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
-                customerId = q.Customer__c;
+                Cheque__c q = [SELECT Id, Customer__c, Bank_Account__r.Customer__c, Status__c FROM Cheque__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
+                customerId = q.Customer__c != null ? q.Customer__c : q.Bank_Account__r.Customer__c;
                 label = 'cheque';
                 if (q.Status__c != 'Deposited') {
                     throw new BankingException('This cheque is not waiting for clearing.');

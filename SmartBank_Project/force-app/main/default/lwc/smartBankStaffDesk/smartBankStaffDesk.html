@@ -51,6 +51,7 @@
                         <div class="sb-panel-title">Submit a cheque to the manager</div>
                         <lightning-input name="chqNumber" label="Cheque record number" placeholder="Record number shown on the cheque record" value={chqNumber} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqAmount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={chqAmount} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqConfirm" type="number" step="0.01" min="0.01" label="₹ Confirm amount (as written on the cheque)" value={chqConfirm} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqPayee" label="Payee name" maxlength="120" value={chqPayee} onchange={handleChange}></lightning-input>
                         <lightning-input name="chqDeposit" label="Account to credit (account number)" value={chqDeposit} onchange={handleChange}></lightning-input>
                         <lightning-button class="slds-m-top_x-small" variant="brand" label="Submit for manager clearing" onclick={handleSubmitCheque} disabled={isBusy}></lightning-button>

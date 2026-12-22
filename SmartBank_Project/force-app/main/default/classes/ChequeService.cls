@@ -69,7 +69,7 @@ public without sharing class ChequeService {
     }
 
     /** Employee step: record a presented cheque (by its record number) and send it to a manager for clearing. */
-    public static void submitForManager(String chequeRecordNumber, Decimal amount, String payee, String depositAccountNumber) {
+    public static void submitForManager(String chequeRecordNumber, Decimal amount, Decimal confirmAmount, String payee, String depositAccountNumber) {
         BankingConstants.requirePermission(BankingConstants.PERM_CASH, 'You do not have permission to process cheques.');
         if (BankingConstants.hasPermission(BankingConstants.PERM_MANAGER)) {
             throw new BankingException('Cheques are submitted by employees. Managers clear them from the Approval queue.');
@@ -80,8 +80,11 @@ public without sharing class ChequeService {
         if (amount == null || amount <= 0) {
             throw new BankingException('Enter an amount greater than zero.');
         }
+        if (confirmAmount == null || confirmAmount != amount) {
+            throw new BankingException('The amount and the confirm amount do not match. Check the amount written on the cheque and enter it again.');
+        }
         List<Cheque__c> rows = [
-            SELECT Id, Status__c, Cheque_Number__c, Bank_Account__r.Account_Number__c FROM Cheque__c
+            SELECT Id, Status__c, Amount__c, Cheque_Number__c, Bank_Account__r.Account_Number__c FROM Cheque__c
             WHERE Name = :chequeRecordNumber.trim()
             LIMIT 1 FOR UPDATE
         ];
@@ -90,6 +93,9 @@ public without sharing class ChequeService {
         }
         if (rows[0].Status__c != 'Issued') {
             throw new BankingException('Only an issued cheque can be submitted (current status: ' + rows[0].Status__c + ').');
+        }
+        if (rows[0].Amount__c != null && rows[0].Amount__c != amount) {
+            throw new BankingException('The amount does not match the amount on the cheque (INR ' + rows[0].Amount__c + '). Check the cheque and enter the correct amount.');
         }
         if (rows[0].Bank_Account__r.Account_Number__c == depositAccountNumber.trim()) {
             throw new BankingException('The cheque cannot be deposited into the account it is drawn on.');
@@ -178,19 +184,20 @@ public without sharing class ChequeService {
     private static void notifyBounce(Id chequeId, String reason) {
         try {
             Cheque__c q = [
-                SELECT Id, Cheque_Number__c, Amount__c, Customer__c, Deposit_Account__r.Customer__c
+                SELECT Id, Cheque_Number__c, Amount__c, Customer__c, Bank_Account__r.Customer__c, Deposit_Account__r.Customer__c
                 FROM Cheque__c WHERE Id = :chequeId
             ];
             String why = String.isBlank(reason) ? '' : ' Reason: ' + reason.left(200);
             String amt = q.Amount__c == null ? '' : ' for INR ' + q.Amount__c;
             List<Notification__c> notes = new List<Notification__c>();
-            if (q.Customer__c != null) {
-                notes.add(NotificationService.build(q.Customer__c, 'Cheque bounced',
+            Id drawer = q.Customer__c != null ? q.Customer__c : (q.Bank_Account__r == null ? null : q.Bank_Account__r.Customer__c);
+            if (drawer != null) {
+                notes.add(NotificationService.build(drawer, 'Cheque bounced',
                     'Your cheque no. ' + q.Cheque_Number__c + amt + ' was returned unpaid.' + why,
                     'In-App', chequeId, 'CHEQUE-BOUNCE-' + chequeId + '-DRAWER'));
             }
             Id depositor = q.Deposit_Account__r == null ? null : q.Deposit_Account__r.Customer__c;
-            if (depositor != null && depositor != q.Customer__c) {
+            if (depositor != null && depositor != drawer) {
                 notes.add(NotificationService.build(depositor, 'Deposited cheque bounced',
                     'The cheque no. ' + q.Cheque_Number__c + amt + ' you deposited was returned unpaid.' + why,
                     'In-App', chequeId, 'CHEQUE-BOUNCE-' + chequeId + '-PAYEE'));
@@ -199,7 +206,7 @@ public without sharing class ChequeService {
                 NotificationService.queue(notes);
             }
         } catch (Exception e) {
-            System.debug(LoggingLevel.WARN, 'Bounce notification not queued: ' + e.getMessage());
+            AuditService.log('CHEQUE_BOUNCE_ALERT_FAILED', 'Cheque__c', chequeId, String.valueOf(e.getMessage()).left(250), 'Warning');
         }
     }
 
