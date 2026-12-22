@@ -87,15 +87,14 @@ public with sharing class StaffApprovalController {
                 Loan__c l = [SELECT Id, Customer__c, Status__c FROM Loan__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
                 customerId = l.Customer__c;
                 label = 'loan application';
-                if (l.Status__c == 'Submitted') {
-                    l.Status__c = 'Under Review';
-                    update as user l;
-                }
                 if (l.Status__c != 'Under Review' && l.Status__c != 'Submitted') {
                     throw new BankingException('This loan is no longer waiting for a decision.');
                 }
-                l.Status__c = approve ? 'Approved' : 'Rejected';
-                update as user l;
+                // Update a fresh record holding only Id + Status so read-only fields (Customer) are not checked.
+                if (l.Status__c == 'Submitted') {
+                    save(new Loan__c(Id = l.Id, Status__c = 'Under Review'));
+                }
+                save(new Loan__c(Id = l.Id, Status__c = approve ? 'Approved' : 'Rejected'));
             } else if (type == 'Cheque_Book__c') {
                 Cheque_Book__c b = [SELECT Id, Customer__c, Status__c FROM Cheque_Book__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
                 customerId = b.Customer__c;
@@ -106,8 +105,7 @@ public with sharing class StaffApprovalController {
                 if (approve) {
                     ChequeService.issueChequeBook(recordId);
                 } else {
-                    b.Status__c = 'Cancelled';
-                    update as user b;
+                    save(new Cheque_Book__c(Id = b.Id, Status__c = 'Cancelled'));
                 }
             } else if (type == 'Bank_Card__c') {
                 Bank_Card__c c = [SELECT Id, Customer__c, Status__c FROM Bank_Card__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
@@ -117,12 +115,10 @@ public with sharing class StaffApprovalController {
                     throw new BankingException('This request has already been handled.');
                 }
                 if (approve) {
-                    c.Status__c = 'Issued';
+                    save(new Bank_Card__c(Id = c.Id, Status__c = 'Issued'));
                 } else {
-                    c.Status__c = 'Blocked';
-                    c.Block_Reason__c = 'Card request rejected by SmartBank';
+                    save(new Bank_Card__c(Id = c.Id, Status__c = 'Blocked', Block_Reason__c = 'Card request rejected by SmartBank'));
                 }
-                update as user c;
             } else {
                 throw new BankingException('Open this request on its record to review it.');
             }
@@ -144,5 +140,19 @@ public with sharing class StaffApprovalController {
         i.recordId = id; i.requestType = t; i.number_x = num; i.customerName = cust; i.status = st; i.createdDate = created;
         i.managerOnly = false; i.canQuickDecide = false;
         return i;
+    }
+
+    /**
+     * Status changes run in system mode AFTER the caller was checked for the review permission.
+     * Staff have View All but not Modify All, so a with-sharing update on records owned by customers would be refused.
+     */
+    private without sharing class Writer {
+        public void saveRecord(SObject rec) {
+            update rec;
+        }
+    }
+
+    private static void save(SObject rec) {
+        new Writer().saveRecord(rec);
     }
 }
