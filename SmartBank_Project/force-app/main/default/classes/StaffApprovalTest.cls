@@ -34,6 +34,54 @@ private class StaffApprovalTest {
     }
 
     @IsTest
+    static void chequeBookAndChequeFlow() {
+        Bank_Branch__c br = TestDataFactory.branch();
+        Contact c = TestDataFactory.customer('Cheque');
+        Bank_Account__c drawer = TestDataFactory.account(c.Id, br.Id, 5000);
+        Contact c2 = TestDataFactory.customer('Payee');
+        Bank_Account__c dep = TestDataFactory.account(c2.Id, br.Id, 0);
+        Cheque_Book__c book = new Cheque_Book__c(Customer__c = c.Id, Bank_Account__c = drawer.Id, Status__c = 'Requested', Leaves__c = 10);
+        insert book;
+        User mgr = TestDataFactory.staffUser('SmartBank_Manager');
+        User emp = TestDataFactory.staffUser('SmartBank_Employee');
+        Test.startTest();
+        System.runAs(emp) {
+            try {
+                ChequeService.issueChequeBook(book.Id);
+                System.assert(false, 'issue before approval must fail');
+            } catch (BankingException e) {
+                System.assert(e.getMessage().contains('manager'));
+            }
+        }
+        System.runAs(mgr) {
+            StaffApprovalController.decide(book.Id, 'approve', null);
+            System.assertEquals('Approved', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :book.Id].Status__c);
+        }
+        System.runAs(emp) {
+            StaffApprovalController.decide(book.Id, 'approve', null);
+            System.assertEquals('Issued', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :book.Id].Status__c);
+            Cheque__c chq = [SELECT Cheque_Number__c FROM Cheque__c WHERE Cheque_Book__c = :book.Id LIMIT 1];
+            ChequeService.submitForManager(chq.Cheque_Number__c, TestDataFactory.reload(drawer.Id).Account_Number__c, 100, 'Payee', TestDataFactory.reload(dep.Id).Account_Number__c);
+            System.assertEquals(1, [SELECT COUNT() FROM Cheque__c WHERE Status__c = 'Deposited']);
+        }
+        Id chqId = [SELECT Id FROM Cheque__c WHERE Status__c = 'Deposited' LIMIT 1].Id;
+        System.runAs(emp) {
+            try {
+                StaffApprovalController.decide(chqId, 'approve', null);
+                System.assert(false, 'employee cannot clear');
+            } catch (Exception e) {
+                System.assert(true);
+            }
+        }
+        System.runAs(mgr) {
+            StaffApprovalController.decide(chqId, 'approve', null);
+            System.assertEquals('Cleared', [SELECT Status__c FROM Cheque__c WHERE Id = :chqId].Status__c);
+        }
+        Test.stopTest();
+        System.assertEquals(100, TestDataFactory.balance(dep.Id));
+    }
+
+    @IsTest
     static void alertNeverThrows() {
         StaffAlertService.notifyStaff('Test', 'Body', null, false);
         System.assert(true);

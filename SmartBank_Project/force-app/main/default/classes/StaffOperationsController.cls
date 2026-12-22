@@ -60,6 +60,16 @@ public with sharing class StaffOperationsController {
     }
 
     @AuraEnabled
+    public static String submitCheque(String chequeNumber, String drawerAccountNumber, Decimal amount, String payee, String depositAccountNumber) {
+        try {
+            ChequeService.submitForManager(chequeNumber, drawerAccountNumber, amount, payee, depositAccountNumber);
+            return 'Cheque ' + chequeNumber + ' sent to a manager for clearing.';
+        } catch (Exception e) {
+            throw ControllerSupport.wrap(e);
+        }
+    }
+
+    @AuraEnabled
     public static Integer issueChequeBook(Id chequeBookId) {
         try {
             return ChequeService.issueChequeBook(chequeBookId);

@@ -47,16 +47,25 @@
                     </div>
                 </lightning-tab>
                 <lightning-tab label="Processing">
+                    <div class="sb-panel sb-panel-sky">
+                        <div class="sb-panel-title">Submit a cheque to the manager</div>
+                        <lightning-input name="chqNumber" label="Cheque number" value={chqNumber} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqDrawer" label="Drawn on account number" value={chqDrawer} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqAmount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={chqAmount} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqPayee" label="Payee name" maxlength="120" value={chqPayee} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chqDeposit" label="Account to credit (account number)" value={chqDeposit} onchange={handleChange}></lightning-input>
+                        <lightning-button class="slds-m-top_x-small" variant="brand" label="Submit for manager clearing" onclick={handleSubmitCheque} disabled={isBusy}></lightning-button>
+                    </div>
                     <div class="sb-panel sb-panel-green">
                         <lightning-input name="loanId" label="Loan record Id (to disburse)" value={loanId} onchange={handleChange}></lightning-input>
                         <lightning-button class="slds-m-top_x-small" label="Disburse approved loan" onclick={handleDisburse} disabled={isBusy}></lightning-button>
                     </div>
                     <div class="sb-panel sb-panel-sky">
-                        <lightning-input name="chequeId" label="Cheque record Id (to clear)" value={chequeId} onchange={handleChange}></lightning-input>
+                        <lightning-input name="chequeId" label="Cheque record Id (manual clear, manager use)" value={chequeId} onchange={handleChange}></lightning-input>
                         <lightning-button class="slds-m-top_x-small" label="Clear cheque" onclick={handleClearCheque} disabled={isBusy}></lightning-button>
                     </div>
                     <div class="sb-panel sb-panel-amber">
-                        <lightning-input name="bookId" label="Cheque book record Id (to issue)" value={bookId} onchange={handleChange}></lightning-input>
+                        <lightning-input name="bookId" label="Approved cheque book record Id (to issue)" value={bookId} onchange={handleChange}></lightning-input>
                         <lightning-button class="slds-m-top_x-small" label="Issue cheque book" onclick={handleIssueBook} disabled={isBusy}></lightning-button>
                     </div>
                     <div class="sb-panel sb-panel-purple">

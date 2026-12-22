@@ -13,14 +13,14 @@ public without sharing class ChequeService {
         if (leaves == null || (leaves != 10 && leaves != 25 && leaves != 50 && leaves != 100)) {
             throw new BankingException('Choose 10, 25, 50 or 100 leaves.');
         }
-        Set<String> pending = new Set<String>{ 'Requested' };
+        Set<String> pending = new Set<String>{ 'Requested', 'Approved' };
         Integer open = [SELECT COUNT() FROM Cheque_Book__c WHERE Bank_Account__c = :accountId AND Status__c IN :pending];
         if (open > 0) {
             throw new BankingException('A cheque book request is already pending for this account.');
         }
         Cheque_Book__c book = new Cheque_Book__c(Customer__c = customerId, Bank_Account__c = accountId, Status__c = 'Requested', Leaves__c = leaves);
         insert book;
-        StaffAlertService.notifyStaff('Cheque book requested', leaves + '-leaf cheque book is waiting to be issued.', book.Id, false);
+        StaffAlertService.notifyStaff('Cheque book needs approval', leaves + '-leaf cheque book request is waiting for manager approval.', book.Id, true);
         return book;
     }
 
@@ -32,8 +32,10 @@ public without sharing class ChequeService {
             throw new BankingException('Cheque book not found.');
         }
         Cheque_Book__c book = rows[0];
-        if (book.Status__c != 'Requested') {
-            throw new BankingException('Only a requested cheque book can be issued.');
+        if (book.Status__c != 'Approved') {
+            throw new BankingException(book.Status__c == 'Requested'
+                ? 'A manager must approve this cheque book request before it can be issued.'
+                : 'Only an approved cheque book can be issued.');
         }
         Integer leaves = book.Leaves__c == null ? 25 : book.Leaves__c.intValue();
         Integer existing = [SELECT COUNT() FROM Cheque__c WHERE Bank_Account__c = :book.Bank_Account__c];
@@ -54,6 +56,65 @@ public without sharing class ChequeService {
     }
 
     /** Customer stop-payment on an Issued or Deposited cheque they own. */
+    /** Manager step: Requested -> Approved. The book is issued later by the Issue step. */
+    public static void approveChequeBook(Id bookId) {
+        BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can approve a cheque book request.');
+        List<Cheque_Book__c> rows = [SELECT Id, Status__c, Leaves__c FROM Cheque_Book__c WHERE Id = :bookId FOR UPDATE];
+        if (rows.isEmpty() || rows[0].Status__c != 'Requested') {
+            throw new BankingException('Only a requested cheque book can be approved.');
+        }
+        update new Cheque_Book__c(Id = bookId, Status__c = 'Approved');
+        AuditService.log('CHEQUE_BOOK_APPROVED', 'Cheque_Book__c', bookId, 'Approved for issue', 'Info');
+        StaffAlertService.notifyStaff('Cheque book approved', 'A cheque book is approved and ready to issue.', bookId, false);
+    }
+
+    /** Employee step: record a presented cheque and send it to a manager for clearing. */
+    public static void submitForManager(String chequeNumber, String drawerAccountNumber, Decimal amount, String payee, String depositAccountNumber) {
+        BankingConstants.requirePermission(BankingConstants.PERM_CASH, 'You do not have permission to process cheques.');
+        if (String.isBlank(chequeNumber) || String.isBlank(drawerAccountNumber) || String.isBlank(depositAccountNumber)) {
+            throw new BankingException('Enter the cheque number, the account it is drawn on and the account to credit.');
+        }
+        if (amount == null || amount <= 0) {
+            throw new BankingException('Enter an amount greater than zero.');
+        }
+        if (drawerAccountNumber.trim() == depositAccountNumber.trim()) {
+            throw new BankingException('The cheque cannot be deposited into the account it is drawn on.');
+        }
+        List<Cheque__c> rows = [
+            SELECT Id, Status__c FROM Cheque__c
+            WHERE Cheque_Number__c = :chequeNumber.trim() AND Bank_Account__r.Account_Number__c = :drawerAccountNumber.trim()
+            LIMIT 1 FOR UPDATE
+        ];
+        if (rows.isEmpty()) {
+            throw new BankingException('No cheque with that number was found for that account.');
+        }
+        if (rows[0].Status__c != 'Issued') {
+            throw new BankingException('Only an issued cheque can be submitted (current status: ' + rows[0].Status__c + ').');
+        }
+        List<Bank_Account__c> dep = [SELECT Id FROM Bank_Account__c WHERE Account_Number__c = :depositAccountNumber.trim() AND Status__c = 'Active' LIMIT 1];
+        if (dep.isEmpty()) {
+            throw new BankingException('The account to credit was not found or is not active.');
+        }
+        update new Cheque__c(Id = rows[0].Id, Amount__c = amount, Payee_Name__c = payee == null ? null : payee.left(120),
+                             Deposit_Account__c = dep[0].Id, Status__c = 'Deposited');
+        AuditService.log('CHEQUE_SUBMITTED', 'Cheque__c', rows[0].Id, 'Submitted for manager clearing', 'Info');
+        StaffAlertService.notifyStaff('Cheque waiting for clearing', 'Cheque ' + chequeNumber.trim() + ' for INR ' + amount + ' needs manager approval.', rows[0].Id, true);
+    }
+
+    /** Manager step: Deposited -> Under Clearing -> Cleared (money moves). */
+    public static TransactionService.Result managerClear(Id chequeId) {
+        BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can clear a cheque.');
+        sendForClearing(chequeId);
+        return clear(chequeId);
+    }
+
+    /** Manager step: return the cheque unpaid. */
+    public static void managerBounce(Id chequeId, String reason) {
+        BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can return a cheque.');
+        sendForClearing(chequeId);
+        bounce(chequeId, String.isBlank(reason) ? 'Returned by manager' : reason);
+    }
+
     public static void customerStop(Id customerId, Id chequeId, String reason) {
         if (String.isBlank(reason)) {
             throw new BankingException('A reason is required to stop a cheque.');

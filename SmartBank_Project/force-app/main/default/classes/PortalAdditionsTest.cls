@@ -61,6 +61,7 @@ private class PortalAdditionsTest {
         } catch (Exception e) {
             System.assert(String.isNotBlank(e.getMessage()));
         }
+        update new Cheque_Book__c(Id = bookId, Status__c = 'Approved');
         System.assertEquals(10, StaffOperationsController.issueChequeBook(bookId));
         System.assertEquals(10, [SELECT COUNT() FROM Cheque__c WHERE Cheque_Book__c = :bookId]);
         System.assertEquals('Issued', [SELECT Status__c FROM Cheque_Book__c WHERE Id = :bookId].Status__c);
@@ -90,6 +91,7 @@ private class PortalAdditionsTest {
     static void stopChequeRefusesOtherCustomer() {
         setup(1000);
         Id bookId = ChequeController.requestChequeBook(acc.Id, 10);
+        update new Cheque_Book__c(Id = bookId, Status__c = 'Approved');
         System.runAs(TestDataFactory.staffUser('SmartBank_Employee')) {
             StaffOperationsController.issueChequeBook(bookId);
         }

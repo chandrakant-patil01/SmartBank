@@ -15,6 +15,11 @@
                 <label>Requested</label>
             </value>
             <value>
+                <fullName>Approved</fullName>
+                <default>false</default>
+                <label>Approved</label>
+            </value>
+            <value>
                 <fullName>Issued</fullName>
                 <default>false</default>
                 <label>Issued</label>

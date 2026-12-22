@@ -12,6 +12,8 @@ public with sharing class StaffApprovalController {
         @AuraEnabled public Datetime createdDate;
         @AuraEnabled public Boolean managerOnly;
         @AuraEnabled public Boolean canQuickDecide;
+        @AuraEnabled public String approveLabel;
+        @AuraEnabled public String rejectLabel;
     }
 
     @AuraEnabled
@@ -34,14 +36,36 @@ public with sharing class StaffApprovalController {
                 i.canQuickDecide = !i.managerOnly || isManager;
                 out.add(i);
             }
+            Boolean canIssue = BankingConstants.hasPermission(BankingConstants.PERM_CASH);
             for (Cheque_Book__c b : [
                 SELECT Id, Name, Customer__r.Name, Leaves__c, Status__c, CreatedDate
-                FROM Cheque_Book__c WHERE Status__c = 'Requested'
+                FROM Cheque_Book__c WHERE Status__c IN ('Requested', 'Approved')
                 WITH USER_MODE ORDER BY CreatedDate LIMIT 100
             ]) {
                 QueueItem i = base(b.Id, 'Cheque book', b.Name, b.Customer__r.Name, b.Status__c, b.CreatedDate);
                 i.summary = b.Leaves__c + ' leaves';
-                i.canQuickDecide = true;
+                if (b.Status__c == 'Requested') {
+                    i.managerOnly = true;
+                    i.canQuickDecide = isManager;
+                } else {
+                    i.canQuickDecide = canIssue;
+                    i.approveLabel = 'Issue book';
+                    i.rejectLabel = 'Cancel';
+                }
+                out.add(i);
+            }
+            for (Cheque__c q : [
+                SELECT Id, Name, Cheque_Number__c, Customer__r.Name, Amount__c, Payee_Name__c, Status__c, CreatedDate
+                FROM Cheque__c WHERE Status__c = 'Deposited'
+                WITH USER_MODE ORDER BY CreatedDate LIMIT 100
+            ]) {
+                QueueItem i = base(q.Id, 'Cheque clearing', q.Cheque_Number__c, q.Customer__r.Name, q.Status__c, q.CreatedDate);
+                i.summary = 'Cheque ' + q.Cheque_Number__c + (String.isBlank(q.Payee_Name__c) ? '' : ' payable to ' + q.Payee_Name__c);
+                i.amount = q.Amount__c;
+                i.managerOnly = true;
+                i.canQuickDecide = isManager;
+                i.approveLabel = 'Clear cheque';
+                i.rejectLabel = 'Bounce';
                 out.add(i);
             }
             for (Bank_Card__c c : [
@@ -82,6 +106,7 @@ public with sharing class StaffApprovalController {
             String type = recordId.getSObjectType().getDescribe().getName();
             Id customerId;
             String label;
+            String word = approve ? 'approved' : 'rejected';
 
             if (type == 'Loan__c') {
                 Loan__c l = [SELECT Id, Customer__c, Status__c FROM Loan__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
@@ -99,13 +124,37 @@ public with sharing class StaffApprovalController {
                 Cheque_Book__c b = [SELECT Id, Customer__c, Status__c FROM Cheque_Book__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
                 customerId = b.Customer__c;
                 label = 'cheque book request';
-                if (b.Status__c != 'Requested') {
+                if (b.Status__c == 'Requested') {
+                    BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can approve or reject a cheque book request.');
+                    if (approve) {
+                        ChequeService.approveChequeBook(recordId);
+                    } else {
+                        save(new Cheque_Book__c(Id = b.Id, Status__c = 'Cancelled'));
+                    }
+                } else if (b.Status__c == 'Approved') {
+                    if (approve) {
+                        ChequeService.issueChequeBook(recordId);
+                        word = 'issued';
+                    } else {
+                        BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can cancel an approved cheque book.');
+                        save(new Cheque_Book__c(Id = b.Id, Status__c = 'Cancelled'));
+                    }
+                } else {
                     throw new BankingException('This request has already been handled.');
                 }
+            } else if (type == 'Cheque__c') {
+                Cheque__c q = [SELECT Id, Customer__c, Status__c FROM Cheque__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
+                customerId = q.Customer__c;
+                label = 'cheque';
+                if (q.Status__c != 'Deposited') {
+                    throw new BankingException('This cheque is not waiting for clearing.');
+                }
                 if (approve) {
-                    ChequeService.issueChequeBook(recordId);
+                    ChequeService.managerClear(recordId);
+                    word = 'cleared';
                 } else {
-                    save(new Cheque_Book__c(Id = b.Id, Status__c = 'Cancelled'));
+                    ChequeService.managerBounce(recordId, note);
+                    word = 'returned unpaid';
                 }
             } else if (type == 'Bank_Card__c') {
                 Bank_Card__c c = [SELECT Id, Customer__c, Status__c FROM Bank_Card__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
@@ -123,12 +172,12 @@ public with sharing class StaffApprovalController {
                 throw new BankingException('Open this request on its record to review it.');
             }
 
-            String decision = approve ? 'approved' : 'rejected';
+            String decision = word;
             String body = 'Your ' + label + ' was ' + decision + '.' + (String.isBlank(note) ? '' : ' Note: ' + note.left(300));
             NotificationService.queue(new List<Notification__c>{
                 NotificationService.build(customerId, 'Your ' + label + ' was ' + decision, body, 'In-App', recordId, 'DECISION-' + recordId + '-' + decision)
             });
-            AuditService.log('REQUEST_' + decision.toUpperCase(), type, recordId, label + ' ' + decision, 'Info');
+            AuditService.log('REQUEST_' + decision.toUpperCase().replace(' ', '_'), type, recordId, label + ' ' + decision, 'Info');
             return 'Request ' + decision + '.';
         } catch (Exception e) {
             throw ControllerSupport.wrap(e);
@@ -138,7 +187,7 @@ public with sharing class StaffApprovalController {
     private static QueueItem base(Id id, String t, String num, String cust, String st, Datetime created) {
         QueueItem i = new QueueItem();
         i.recordId = id; i.requestType = t; i.number_x = num; i.customerName = cust; i.status = st; i.createdDate = created;
-        i.managerOnly = false; i.canQuickDecide = false;
+        i.managerOnly = false; i.canQuickDecide = false; i.approveLabel = 'Approve'; i.rejectLabel = 'Reject';
         return i;
     }
 

@@ -22,8 +22,8 @@
                         <template if:true={r.amount}> · <lightning-formatted-number value={r.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></template>
                         · Requested <lightning-formatted-date-time value={r.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></div>
                     <div class="sb-actions">
-                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="brand" label="Approve" onclick={handleApprove} disabled={isBusy}></lightning-button>
-                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="destructive-text" label="Reject" onclick={handleReject} disabled={isBusy}></lightning-button>
+                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="brand" label={r.approveLabel} onclick={handleApprove} disabled={isBusy}></lightning-button>
+                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="destructive-text" label={r.rejectLabel} onclick={handleReject} disabled={isBusy}></lightning-button>
                         <lightning-button data-id={r.recordId} label="Open record" onclick={handleOpen}></lightning-button>
                     </div>
                 </div>
