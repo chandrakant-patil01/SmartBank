@@ -38,7 +38,7 @@ export default class SmartBankDashboard extends LightningElement {
             return {
                 ...a,
                 isSelected,
-                tileClass: 'slds-box slds-text-align_left slds-size_1-of-1 ' + (isSelected ? 'slds-theme_shade slds-theme_alert-texture' : 'slds-theme_default')
+                tileClass: isSelected ? 'sb-acct sb-acct-sel' : 'sb-acct'
             };
         });
     }

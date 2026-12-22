@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pending_Issue</fullName>
+    <columns>NAME</columns>
+    <columns>Customer__c</columns>
+    <columns>Bank_Account__c</columns>
+    <columns>Card_Last4__c</columns>
+    <columns>Status__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Requested</value>
+    </filters>
+    <label>Pending issue</label>
+</ListView>

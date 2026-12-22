@@ -1,14 +1,25 @@
 <template>
-    <lightning-card title="Download statement" icon-name="standard:document">
+    <lightning-card class="sb-card" title="Download statement (simulation)" icon-name="standard:document">
         <div class="slds-p-horizontal_medium">
-            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
-            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
-            <lightning-combobox name="accountId" label="Account" value={accountId} options={options} onchange={handleChange}></lightning-combobox>
-            <lightning-input name="fromDate" type="date" label="From (optional)" value={fromDate} onchange={handleChange}></lightning-input>
-            <lightning-input name="toDate" type="date" label="To (optional)" value={toDate} onchange={handleChange}></lightning-input>
-            <lightning-combobox name="format" label="Format" value={format} options={formatOptions} onchange={handleChange}></lightning-combobox>
-            <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Download" onclick={handleDownload} disabled={isBusy}></lightning-button>
-            <p class="slds-text-color_weak slds-m-bottom_small">Exports include up to 2,000 entries. Narrow the date range for longer histories.</p>
+            <div class="sb-hero sb-hero-blue">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:download" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Account statements</div>
+                    <div class="sb-hero-sub">Download your history as PDF or CSV.</div>
+                </div>
+            </div>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
+            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
+            <div class="sb-form">
+                <lightning-combobox name="accountId" label="Account" value={accountId} options={options} onchange={handleChange}></lightning-combobox>
+                <lightning-input name="fromDate" type="date" label="From (optional)" value={fromDate} onchange={handleChange}></lightning-input>
+                <lightning-input name="toDate" type="date" label="To (optional)" value={toDate} onchange={handleChange}></lightning-input>
+                <lightning-combobox name="format" label="Format" value={format} options={formatOptions} onchange={handleChange}></lightning-combobox>
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Download" onclick={handleDownload} disabled={isBusy}></lightning-button>
+                </div>
+            </div>
+            <div class="sb-msg sb-msg-info slds-m-top_small"><lightning-icon icon-name="utility:info" size="x-small" class="sb-msg-ico"></lightning-icon><span>Exports include up to 2,000 entries. Narrow the date range for longer histories.</span></div>
         </div>
     </lightning-card>
 </template>

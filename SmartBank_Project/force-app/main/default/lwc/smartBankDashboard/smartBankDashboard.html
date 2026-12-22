@@ -1,46 +1,52 @@
 <template>
-    <lightning-card title="My accounts" icon-name="standard:account">
+    <lightning-card class="sb-card" title="My accounts" icon-name="standard:account">
         <div slot="actions">
             <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
         </div>
         <div class="slds-p-horizontal_medium">
-            <!--<p class="slds-text-color_weak slds-m-bottom_small">{simulationNotice}</p>-->
+            <div class="sb-hero sb-hero-blue">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:moneybag" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Welcome back</div>
+                    <div class="sb-hero-sub">{simulationNotice}</div>
+                </div>
+            </div>
 
             <template if:true={isLoading}>
                 <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
             </template>
             <template if:true={error}>
-                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+                <div class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             </template>
             <template if:true={noAccounts}>
-                <p>You have no active accounts yet. Apply for an account to get started.</p>
+                <div class="sb-empty"> You have no active accounts yet. Apply for an account to get started.</div>
             </template>
 
             <div class="slds-grid slds-wrap slds-gutters_small">
                 <template for:each={accounts} for:item="acc">
                     <div key={acc.id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
                         <button class={acc.tileClass} data-id={acc.id} onclick={handleSelect} aria-pressed={acc.isSelected}>
-                            <div class="slds-text-heading_small">{acc.accountType} <span if:true={acc.isDefault} class="slds-badge slds-m-left_x-small">Default</span></div>
-                            <div class="slds-text-body_small">{acc.maskedNumber} · {acc.status}</div>
-                            <div class="slds-text-heading_medium slds-m-top_x-small">
+                            <div class="sb-acct-title">{acc.accountType} <span if:true={acc.isDefault} class="sb-acct-default"> Default</span></div>
+                            <div class="sb-acct-no">{acc.maskedNumber} · {acc.status}</div>
+                            <div class="sb-acct-bal">
                                 <lightning-formatted-number value={acc.availableBalance} format-style="currency" currency-code="INR"></lightning-formatted-number>
                             </div>
-                            <div class="slds-text-body_small slds-text-color_weak">Available balance</div>
+                            <div class="sb-acct-cap">Available balance</div>
                         </button>
                     </div>
                 </template>
             </div>
 
             <template if:true={selectedAccount}>
-                <div class="slds-m-bottom_small">
+                <div class="sb-actions">
                     <lightning-button label="Make default" variant="neutral" onclick={handleMakeDefault} disabled={selectedIsDefault}></lightning-button>
                 </div>
-                <h3 class="slds-text-heading_small slds-m-bottom_x-small">Recent transactions</h3>
+                <div class="sb-section">Recent transactions</div>
                 <template if:true={hasRows}>
                     <lightning-datatable key-field="entryId" data={rows} columns={columns} hide-checkbox-column></lightning-datatable>
                 </template>
                 <template if:false={hasRows}>
-                    <p class="slds-text-color_weak">No transactions yet.</p>
+                    <div class="sb-empty"> No transactions yet.</div>
                 </template>
             </template>
         </div>

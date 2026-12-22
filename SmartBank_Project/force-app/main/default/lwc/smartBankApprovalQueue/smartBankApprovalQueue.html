@@ -1,0 +1,34 @@
+<template>
+    <lightning-card class="sb-card" title="Approval queue" icon-name="standard:approval">
+        <lightning-button slot="actions" label="Refresh" onclick={handleRefresh} disabled={isBusy}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <div class="sb-hero">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:approval" size="small" variant="inverse"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Customer requests waiting for a decision</div>
+                    <div class="sb-hero-sub">Loans, cheque books, cards and account applications.</div>
+                </div>
+            </div>
+            <lightning-spinner if:true={isBusy} alternative-text="Loading" size="small"></lightning-spinner>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
+            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
+
+            <template for:each={rows} for:item="r">
+                <div key={r.recordId} class="sb-panel">
+                    <div class="sb-panel-title"><span class={r.typeClass}>{r.requestType}</span> {r.number_x} · {r.customerName}
+                        <span class="sb-chip">{r.status}</span>
+                        <span if:true={r.managerOnly} class="sb-chip sb-chip-rose">Manager approval</span></div>
+                    <div class="sb-line">{r.summary}
+                        <template if:true={r.amount}> · <lightning-formatted-number value={r.amount} format-style="currency" currency-code="INR"></lightning-formatted-number></template>
+                        · Requested <lightning-formatted-date-time value={r.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></div>
+                    <div class="sb-actions">
+                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="brand" label="Approve" onclick={handleApprove} disabled={isBusy}></lightning-button>
+                        <lightning-button if:true={r.canQuickDecide} data-id={r.recordId} variant="destructive-text" label="Reject" onclick={handleReject} disabled={isBusy}></lightning-button>
+                        <lightning-button data-id={r.recordId} label="Open record" onclick={handleOpen}></lightning-button>
+                    </div>
+                </div>
+            </template>
+            <div if:false={hasItems} class="sb-empty">No requests are waiting.</div>
+        </div>
+    </lightning-card>
+</template>

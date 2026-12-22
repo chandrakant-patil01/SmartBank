@@ -40,6 +40,7 @@ public without sharing class AccountApplicationService {
         );
         insert app;
         AuditService.log('APPLICATION_SUBMITTED', 'Account_Application__c', app.Id, accountType + ' application submitted', 'Info');
+        StaffAlertService.notifyStaff('New account application', accountType + ' account application is waiting for KYC review.', app.Id, false);
         return app;
     }
 

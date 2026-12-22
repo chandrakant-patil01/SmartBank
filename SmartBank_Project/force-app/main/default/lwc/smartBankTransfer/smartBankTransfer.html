@@ -1,43 +1,54 @@
 <template>
-    <lightning-card title="Transfer money (simulation)" icon-name="standard:currency">
+    <lightning-card class="sb-card" title="Transfer money (simulation)" icon-name="standard:currency">
         <div class="slds-p-horizontal_medium">
-           <!-- <p class="slds-text-color_weak slds-m-bottom_small">Simulated transfer. No real money moves and no real payment network is used.</p>-->
+            <div class="sb-hero sb-hero-green">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:send" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Send money</div>
+                    <div class="sb-hero-sub">Simulated transfer. No real payment network is used.</div>
+                </div>
+            </div>
 
             <template if:true={error}>
-                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+                <div class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             </template>
 
             <template if:true={receipt}>
-                <div class="slds-box slds-theme_success slds-m-bottom_medium" role="status">
-                    <div class="slds-text-heading_small">{receipt.message}</div>
-                    <div>Reference: <strong>{receipt.reference}</strong></div>
-                    <div>Status: {receipt.status} · {receipt.transactionType}</div>
-                    <div>Amount: <lightning-formatted-number value={receipt.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
-                        <template if:true={receipt.chargeAmount}> + charge <lightning-formatted-number value={receipt.chargeAmount} format-style="currency" currency-code="INR"></lightning-formatted-number></template>
+                <div class="sb-msg sb-msg-ok" role="status">
+                    <lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon>
+                    <div>
+                        <div class="sb-panel-title">{receipt.message}</div>
+                        <div> Reference: <strong>{receipt.reference}</strong></div>
+                        <div> Status: {receipt.status} · {receipt.transactionType}</div>
+                        <div> Amount: <lightning-formatted-number value={receipt.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                            <template if:true={receipt.chargeAmount}> + charge <lightning-formatted-number value={receipt.chargeAmount} format-style="currency" currency-code="INR"></lightning-formatted-number></template>
+                        </div>
+                        <div> Time: <lightning-formatted-date-time value={receipt.postedAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></div>
                     </div>
-                    <div>Time: <lightning-formatted-date-time value={receipt.postedAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></div>
                 </div>
             </template>
 
-            <lightning-combobox name="from" label="From account" value={fromAccountId} options={accountOptions} onchange={handleChange} required></lightning-combobox>
-            <lightning-combobox name="mode" label="Transfer mode" value={mode} options={modeOptions} onchange={handleChange} required></lightning-combobox>
+            <div class="sb-form">
+                <lightning-combobox name="from" label="From account" value={fromAccountId} options={accountOptions} onchange={handleChange} required></lightning-combobox>
+                <lightning-combobox name="mode" label="Transfer mode" value={mode} options={modeOptions} onchange={handleChange} required></lightning-combobox>
 
-            <template if:true={isInternal}>
-                <lightning-input name="toAccountNumber" label="Destination SmartBank account number" value={toAccountNumber} onchange={handleChange} required></lightning-input>
-            </template>
-            <template if:false={isInternal}>
-                <lightning-combobox name="beneficiary" label="Beneficiary" value={beneficiaryId} options={beneficiaryOptions} onchange={handleChange} required
-                    message-when-value-missing="Add a beneficiary first"></lightning-combobox>
-            </template>
-
-            <lightning-input name="amount" type="number" step="0.01" min="0.01" label="Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
-            <lightning-input name="remarks" label="Remarks (optional)" maxlength="100" value={remarks} onchange={handleChange}></lightning-input>
-
-            <div class="slds-m-top_medium slds-m-bottom_medium">
-                <lightning-button variant="brand" label="Send Money" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
-                <template if:true={isSubmitting}>
-                    <lightning-spinner alternative-text="Submitting" size="small"></lightning-spinner>
+                <template if:true={isInternal}>
+                    <lightning-input name="toAccountNumber" label="Destination SmartBank account number" value={toAccountNumber} onchange={handleChange} required></lightning-input>
                 </template>
+                <template if:false={isInternal}>
+                    <lightning-combobox name="beneficiary" label="Beneficiary" value={beneficiaryId} options={beneficiaryOptions} onchange={handleChange} required
+                        message-when-value-missing="Add a beneficiary first"></lightning-combobox>
+                </template>
+
+                <lightning-input name="amount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
+                <lightning-input name="remarks" label="Remarks (optional)" maxlength="100" value={remarks} onchange={handleChange}></lightning-input>
+
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Send (simulated)" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
+                    <template if:true={isSubmitting}>
+                        <lightning-spinner alternative-text="Submitting" size="small"></lightning-spinner>
+                    </template>
+                </div>
             </div>
         </div>
     </lightning-card>

@@ -1,0 +1,263 @@
+/* SmartBank shared look. Imported by each component with: @import 'c/smartBankStyles'; */
+:host {
+    display: block;
+    --sb-indigo: #0b3d7a;
+    --sb-indigo-dark: #082c59;
+    --sb-teal: #0f766e;
+    --sb-green: #16a34a;
+    --sb-amber: #f59e0b;
+    --sb-orange: #ea580c;
+    --sb-rose: #e11d48;
+    --sb-sky: #1d6fb8;
+    --sb-purple: #1d5fa8;
+    --sb-ink: #1e293b;
+    --sb-mute: #64748b;
+    --sb-bg: #f4f6fa;
+}
+
+/* Buttons: styling hooks work on the lightning-button host */
+lightning-button {
+    --slds-c-button-brand-color-background: #0b3d7a;
+    --slds-c-button-brand-color-border: #0b3d7a;
+    --slds-c-button-brand-color-background-hover: #082c59;
+    --slds-c-button-brand-color-border-hover: #082c59;
+    --slds-c-button-radius-border: 6px;
+    --slds-c-button-neutral-color-border: #c3d1e4;
+    --slds-c-button-neutral-color-background: #eaf0f8;
+    --slds-c-button-neutral-text-color: #082c59;
+    --slds-c-button-text-destructive-color: #e11d48;
+}
+lightning-button + lightning-button { margin-left: 0.5rem; }
+
+/* Card shell */
+.sb-card {
+    display: block;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(11, 61, 122, 0.10);
+    --slds-c-card-color-background: #ffffff;
+}
+
+/* Hero banner at top of each screen */
+.sb-hero {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin: 0 0 1rem 0;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, #0b3d7a, #1d5fa8);
+}
+.sb-hero-icon {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+}
+.sb-hero-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+.sb-hero-sub { font-size: 0.85rem; opacity: 0.92; margin-top: 0.15rem; }
+.sb-hero-blue { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-green { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-orange { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-rose { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-purple { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-teal { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-hero-dark { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+
+/* Messages */
+.sb-msg {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.75rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    border-left: 5px solid;
+}
+.sb-msg-error { background: #fff1f2; border-color: #e11d48; color: #9f1239; }
+.sb-msg-ok { background: #ecfdf5; border-color: #16a34a; color: #166534; }
+.sb-msg-info { background: #eff6ff; border-color: #1d6fb8; color: #075985; }
+
+/* Panels and sections */
+.sb-panel {
+    background: #fff;
+    border: 1px solid #d9e2ef;
+    border-top: 4px solid #0b3d7a;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.9rem;
+    box-shadow: 0 2px 8px rgba(30, 41, 59, 0.06);
+}
+.sb-panel-green { border-top-color: #16a34a; }
+.sb-panel-amber { border-top-color: #f59e0b; }
+.sb-panel-rose { border-top-color: #e11d48; }
+.sb-panel-sky { border-top-color: #1d6fb8; }
+.sb-panel-purple { border-top-color: #1d5fa8; }
+.sb-panel-title { font-weight: 700; font-size: 1.02rem; color: #1e293b; margin-bottom: 0.35rem; }
+.sb-line { color: #475569; font-size: 0.9rem; margin: 0.15rem 0; }
+.sb-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #082c59;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px dashed #c3d1e4;
+}
+.sb-empty {
+    padding: 1rem;
+    text-align: center;
+    color: #64748b;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+}
+.sb-form {
+    background: #f4f6fa;
+    border: 1px solid #d9e2ef;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+}
+.sb-actions { margin-top: 0.8rem; margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sb-actions lightning-button + lightning-button { margin-left: 0; }
+
+/* Chips and badges */
+.sb-chip {
+    display: inline-block;
+    padding: 0.1rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #d9e2ef;
+    color: #082c59;
+    vertical-align: middle;
+}
+.sb-chip-green { background: #dcfce7; color: #166534; }
+.sb-chip-amber { background: #fef3c7; color: #92400e; }
+.sb-chip-rose { background: #ffe4e6; color: #9f1239; }
+
+/* Money */
+.sb-money { font-size: 1.5rem; font-weight: 800; color: #0f766e; }
+
+/* Stat tiles (ops dashboard) */
+.sb-tile {
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, #0b3d7a, #1d5fa8);
+    box-shadow: 0 4px 12px rgba(11, 61, 122, 0.18);
+    min-height: 5.5rem;
+}
+.sb-tile-warn { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3); }
+.sb-tile-value { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.sb-tile-label { font-size: 0.8rem; opacity: 0.95; margin-top: 0.2rem; }
+.sb-tile-col:nth-child(5n + 2) .sb-tile:not(.sb-tile-warn) { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-tile-col:nth-child(5n + 3) .sb-tile:not(.sb-tile-warn) { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-tile-col:nth-child(5n + 4) .sb-tile:not(.sb-tile-warn) { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+.sb-tile-col:nth-child(5n + 5) .sb-tile:not(.sb-tile-warn) { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); }
+
+/* Breakdown rows */
+.sb-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.7rem;
+    margin-bottom: 0.3rem;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 0.9rem;
+}
+
+/* Account tiles */
+.sb-acct {
+    display: block;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    color: #fff;
+    border: 3px solid transparent;
+    background: linear-gradient(135deg, #0b3d7a, #1d5fa8);
+    box-shadow: 0 4px 12px rgba(11, 61, 122, 0.18);
+}
+.sb-acct-sel { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+.sb-acct-title { font-weight: 700; font-size: 1.05rem; }
+.sb-acct-no { font-size: 0.85rem; opacity: 0.9; letter-spacing: 0.04em; }
+.sb-acct-bal { font-size: 1.5rem; font-weight: 800; margin-top: 0.4rem; }
+.sb-acct-cap { font-size: 0.75rem; opacity: 0.85; }
+.sb-acct-default { background: #fbbf24; color: #78350f; border-radius: 999px; padding: 0 0.5rem; font-size: 0.7rem; font-weight: 800; margin-left: 0.4rem; }
+
+/* Notifications */
+.sb-note {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.6rem;
+    border-radius: 10px;
+    background: #f8fafc;
+    border-left: 5px solid #cbd5e1;
+    color: #475569;
+}
+.sb-note-unread { background: #eaf0f8; border-left-color: #0b3d7a; color: #1e293b; font-weight: 700; }
+.sb-note-icon { font-size: 1.3rem; }
+
+/* Debit card visual */
+.sb-plastic {
+    border-radius: 16px;
+    padding: 1rem 1.2rem;
+    color: #fff;
+    background: linear-gradient(135deg, #0b3d7a, #1d5fa8);
+    box-shadow: 0 6px 16px rgba(30, 41, 59, 0.3);
+    margin-bottom: 0.8rem;
+}
+.sb-plastic-no { font-size: 1.25rem; letter-spacing: 0.15em; font-weight: 700; margin: 0.4rem 0; }
+.sb-plastic-meta { font-size: 0.8rem; opacity: 0.9; }
+
+.sb-footnote { color: #64748b; font-size: 0.8rem; margin-top: 0.5rem; }
+
+/* ---- Professional overrides ---- */
+.sb-hero { background: #0b3d7a; border-radius: 8px; border-bottom: 3px solid #c9a227; padding: 0.9rem 1.1rem; }
+.sb-hero-blue, .sb-hero-green, .sb-hero-orange, .sb-hero-rose, .sb-hero-purple, .sb-hero-teal, .sb-hero-dark { background: #0b3d7a; }
+.sb-hero-icon { width: 2.5rem; height: 2.5rem; border-radius: 6px; background: rgba(255,255,255,0.14); }
+.sb-hero-title { font-size: 1.05rem; letter-spacing: 0.01em; }
+.sb-card { border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); border: 1px solid #d9e2ef; }
+.sb-panel { border-radius: 8px; border-top-width: 3px; box-shadow: none; }
+.sb-panel-green { border-top-color: #15803d; }
+.sb-panel-amber { border-top-color: #b7791f; }
+.sb-panel-rose { border-top-color: #b91c1c; }
+.sb-panel-sky, .sb-panel-purple { border-top-color: #1d6fb8; }
+.sb-section { color: #0b3d7a; border-bottom: 1px solid #c3d1e4; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
+.sb-form { border-radius: 8px; background: #f8fafc; border: 1px solid #d9e2ef; }
+.sb-msg { border-radius: 6px; }
+.sb-msg-ico { flex: none; margin-top: 0.1rem; }
+.sb-msg-error .sb-msg-ico { --sds-c-icon-color-foreground-default: #b91c1c; }
+.sb-msg-ok .sb-msg-ico { --sds-c-icon-color-foreground-default: #15803d; }
+.sb-msg-info .sb-msg-ico { --sds-c-icon-color-foreground-default: #1d6fb8; }
+.sb-chip { background: #eaf0f8; color: #0b3d7a; border-radius: 4px; }
+.sb-chip-green { background: #e3f4e8; color: #15803d; }
+.sb-chip-amber { background: #fbf1da; color: #8a5a0a; }
+.sb-chip-rose { background: #fbe4e4; color: #b91c1c; }
+.sb-money { color: #0b3d7a; }
+.sb-tile, .sb-tile-warn, .sb-tile-col .sb-tile { background: #ffffff !important; color: #0b3d7a; border: 1px solid #d9e2ef; border-left: 4px solid #0b3d7a; box-shadow: none; border-radius: 8px; }
+.sb-tile-warn { border-left-color: #b7791f !important; color: #8a5a0a; }
+.sb-tile-value { font-size: 1.7rem; }
+.sb-row { background: #f8fafc; border: 1px solid #e5ebf3; border-radius: 6px; }
+.sb-acct { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2); }
+.sb-acct-sel { border-color: #c9a227; box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.4); }
+.sb-acct-default { background: #c9a227; color: #1f2937; border-radius: 4px; }
+.sb-note { border-radius: 6px; background: #fff; border: 1px solid #e5ebf3; border-left: 4px solid #c3d1e4; }
+.sb-note-unread { background: #eaf0f8; border-left-color: #0b3d7a; }
+.sb-plastic { background: linear-gradient(135deg, #0b3d7a, #1d5fa8); border-radius: 12px; border-bottom: 3px solid #c9a227; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25); }
+.sb-empty { border-radius: 8px; border: 1px dashed #c3d1e4; background: #f8fafc; }
+lightning-button { --slds-c-button-radius-border: 6px; }
+.sb-ico { display: inline-flex; }

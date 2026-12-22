@@ -1,37 +1,43 @@
 <template>
-    <lightning-card title="Open a new account" icon-name="standard:contract">
+    <lightning-card class="sb-card" title="Open a new account" icon-name="standard:contract">
         <div class="slds-p-horizontal_medium">
-            <p class="slds-text-color_weak slds-m-bottom_small">Your account is activated only after a SmartBank employee verifies your KYC and approves the application.</p>
+            <div class="sb-hero sb-hero-purple">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:user" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Open a new account</div>
+                    <div class="sb-hero-sub">Activated only after a SmartBank employee verifies your KYC and approves the application.</div>
+                </div>
+            </div>
             <template if:true={error}>
-                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+                <div class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             </template>
             <template if:true={success}>
-                <div class="slds-box slds-theme_success slds-m-bottom_small" role="status">{success}</div>
+                <div class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{success}</span></div>
             </template>
 
-            <lightning-radio-group name="accountType" label="Account type" options={typeOptions} value={accountType} type="button" onchange={handleChange}></lightning-radio-group>
-            <lightning-combobox name="branch" label="Preferred branch" value={branchId} options={branchOptions} onchange={handleChange} required></lightning-combobox>
-            <lightning-input name="nomineeName" label="Nominee name" maxlength="120" value={nomineeName} onchange={handleChange}></lightning-input>
-            <lightning-input name="nomineeRelationship" label="Nominee relationship" maxlength="60" value={nomineeRelationship} onchange={handleChange}></lightning-input>
-            <lightning-input name="declaration" type="checkbox" label="I declare that the information provided is correct" checked={declaration} onchange={handleChange} required></lightning-input>
+            <div class="sb-form">
+                <lightning-radio-group name="accountType" label="Account type" options={typeOptions} value={accountType} type="button" onchange={handleChange}></lightning-radio-group>
+                <lightning-combobox name="branch" label="Preferred branch" value={branchId} options={branchOptions} onchange={handleChange} required></lightning-combobox>
+                <lightning-input name="nomineeName" label="Nominee name" maxlength="120" value={nomineeName} onchange={handleChange}></lightning-input>
+                <lightning-input name="nomineeRelationship" label="Nominee relationship" maxlength="60" value={nomineeRelationship} onchange={handleChange}></lightning-input>
+                <lightning-input name="declaration" type="checkbox" label="I declare that the information provided is correct" checked={declaration} onchange={handleChange} required></lightning-input>
 
-            <div class="slds-m-top_medium">
-                <lightning-button variant="brand" label="Submit application" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Submit application" onclick={handleSubmit} disabled={isSubmitting}></lightning-button>
+                </div>
             </div>
 
-            <h3 class="slds-text-heading_small slds-m-top_large slds-m-bottom_x-small">My applications</h3>
+            <div class="sb-section">My applications</div>
             <template if:true={applications.length}>
-                <ul class="slds-has-dividers_bottom-space">
-                    <template for:each={applications} for:item="app">
-                        <li key={app.id} class="slds-item">
-                            <strong>{app.applicationNumber}</strong> · {app.accountType} · {app.branchName}
-                            <span class="slds-badge slds-m-left_x-small">{app.status}</span>
-                        </li>
-                    </template>
-                </ul>
+                <template for:each={applications} for:item="app">
+                    <div key={app.id} class="sb-panel sb-panel-purple">
+                        <strong>{app.applicationNumber}</strong> · {app.accountType} · {app.branchName}
+                        <span class="sb-chip slds-m-left_x-small">{app.status}</span>
+                    </div>
+                </template>
             </template>
             <template if:false={applications.length}>
-                <p class="slds-text-color_weak">No applications yet.</p>
+                <div class="sb-empty"> No applications yet.</div>
             </template>
         </div>
     </lightning-card>

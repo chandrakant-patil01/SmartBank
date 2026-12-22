@@ -95,6 +95,10 @@ public without sharing class LoanService {
         );
         insert loan;
         AuditService.log('LOAN_APPLIED', 'Loan__c', loan.Id, loanType + ' loan application ' + principal, 'Info');
+        Decimal mgrLimit = BankingPolicyService.get('MANAGER_APPROVAL_LOAN_AMOUNT');
+        Boolean needsManager = mgrLimit != null && principal >= mgrLimit;
+        StaffAlertService.notifyStaff('New loan application' + (needsManager ? ' (manager approval)' : ''),
+            loanType + ' loan of INR ' + principal + ' for ' + months + ' months is waiting for review.', loan.Id, needsManager);
         return loan;
     }
 

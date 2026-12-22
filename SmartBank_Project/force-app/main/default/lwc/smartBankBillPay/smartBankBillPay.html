@@ -1,26 +1,37 @@
 <template>
-    <lightning-card title="Pay bills" icon-name="standard:work_order_item">
+    <lightning-card class="sb-card" title="Pay bills (simulation)" icon-name="standard:work_order_item">
         <div class="slds-p-horizontal_medium">
-            <p class="slds-text-color_weak slds-m-bottom_small">No real biller is contacted and no real money moves.</p>
-            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
-            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+            <div class="sb-hero sb-hero-orange">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:bill" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Pay your bills</div>
+                    <div class="sb-hero-sub">No real biller is contacted and no real money moves.</div>
+                </div>
+            </div>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
+            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
-            <lightning-combobox name="accountId" label="Pay from" value={accountId} options={options} onchange={handleChange} required></lightning-combobox>
-            <lightning-combobox name="category" label="Category" value={category} options={categoryOptions} onchange={handleChange} required></lightning-combobox>
-            <lightning-input name="billerName" label="Biller name" maxlength="80" value={billerName} onchange={handleChange} required></lightning-input>
-            <lightning-input name="consumerReference" label="Consumer number / reference" maxlength="40" value={consumerReference} onchange={handleChange} required></lightning-input>
-            <lightning-input name="amount" type="number" step="0.01" min="0.01" label="Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
-            <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Pay bill (simulated)" onclick={handlePay} disabled={isBusy}></lightning-button>
+            <div class="sb-form">
+                <lightning-combobox name="accountId" label="Pay from" value={accountId} options={options} onchange={handleChange} required></lightning-combobox>
+                <lightning-combobox name="category" label="Category" value={category} options={categoryOptions} onchange={handleChange} required></lightning-combobox>
+                <lightning-input name="billerName" label="Biller name" maxlength="80" value={billerName} onchange={handleChange} required></lightning-input>
+                <lightning-input name="consumerReference" label="Consumer number / reference" maxlength="40" value={consumerReference} onchange={handleChange} required></lightning-input>
+                <lightning-input name="amount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Pay bill (simulated)" onclick={handlePay} disabled={isBusy}></lightning-button>
+                </div>
+            </div>
 
-            <h3 class="slds-text-heading_small">Recent bill payments</h3>
+            <div class="sb-section">Recent bill payments</div>
             <template for:each={bills} for:item="b">
-                <div key={b.id} class="slds-m-bottom_xx-small">
-                    {b.biller} ({b.category}) · {b.consumerReference} ·
-                    <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
-                    · <lightning-badge label={b.status}></lightning-badge>
+                <div key={b.id} class="sb-panel sb-panel-amber">
+                    <div class="sb-panel-title">{b.biller} <span class="sb-chip sb-chip-amber">{b.category}</span></div>
+                    <div class="sb-line">{b.consumerReference} ·
+                        <lightning-formatted-number value={b.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                        · <lightning-badge label={b.status}></lightning-badge></div>
                 </div>
             </template>
-            <p if:false={bills.length}>No bill payments yet.</p>
+            <div if:false={bills.length} class="sb-empty"> No bill payments yet.</div>
         </div>
     </lightning-card>
 </template>

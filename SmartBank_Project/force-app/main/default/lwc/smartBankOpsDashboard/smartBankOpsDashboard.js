@@ -34,7 +34,7 @@ export default class SmartBankOpsDashboard extends LightningElement {
             { key: 'mat', label: 'Deposits in maturity review', value: m.depositsInMaturityReview, warn: m.depositsInMaturityReview > 0 },
             { key: 'cases', label: 'Open support cases', value: m.openCases, warn: false },
             { key: 'notif', label: 'Failed notifications', value: m.failedNotifications, warn: m.failedNotifications > 0 }
-        ].map((t) => ({ ...t, css: t.warn ? 'slds-box slds-theme_warning' : 'slds-box' }));
+        ].map((t) => ({ ...t, css: t.warn ? 'sb-tile sb-tile-warn' : 'sb-tile' }));
     }
 
     decorate(list) {

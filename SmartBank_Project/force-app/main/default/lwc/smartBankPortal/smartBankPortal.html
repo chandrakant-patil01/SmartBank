@@ -1,97 +1,40 @@
 <template>
-    <div class="portal-container">
-
-        <!-- SmartBank Branding Header -->
-        <div class="brand-header">
-            <div class="brand-logo">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 64 64"
-                    width="52"
-                    height="52"
-                    role="img"
-                    aria-label="SmartBank Logo">
-
-                    <defs>
-                        <linearGradient id="bankGradient"
-                            x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00C6FF"/>
-                            <stop offset="100%" stop-color="#0072FF"/>
-                        </linearGradient>
-                    </defs>
-
-                    <path
-                        d="M32 3 L57 15 V35 C57 48 46 57 32 62
-                           C18 57 7 48 7 35 V15 Z"
-                        fill="#0B2545"/>
-
-                    <path
-                        d="M14 25 L32 14 L50 25 Z"
-                        fill="url(#bankGradient)"/>
-
-                    <path
-                        d="M17 28 H47 V31 H17 Z"
-                        fill="#FFFFFF"/>
-
-                    <path
-                        d="M20 32 H24 V44 H20 Z
-                           M30 32 H34 V44 H30 Z
-                           M40 32 H44 V44 H40 Z"
-                        fill="#FFFFFF"/>
-
-                    <path
-                        d="M16 46 H48 V50 H16 Z"
-                        fill="url(#bankGradient)"/>
-                </svg>
-            </div>
-
-            <div class="brand-info">
-                <h1>SmartBank</h1>
-                <p>Smart Banking. Secure Future.</p>
+    <div class="slds-p-around_small">
+        <div class="sb-hero sb-hero-dark">
+            <div class="sb-hero-icon"><lightning-icon icon-name="utility:lock" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+            <div>
+                <div class="sb-hero-title">SmartBank</div>
+                <div class="sb-hero-sub"> Safe simulation. No real money moves.</div>
             </div>
         </div>
-
-        <!-- Banking Navigation -->
         <lightning-tabset variant="scoped">
-
             <lightning-tab label="Home">
                 <c-smart-bank-home></c-smart-bank-home>
             </lightning-tab>
-
             <lightning-tab label="Open account">
-                <c-smart-bank-account-application>
-                </c-smart-bank-account-application>
+                <c-smart-bank-account-application></c-smart-bank-account-application>
             </lightning-tab>
-
             <lightning-tab label="Statements">
                 <c-smart-bank-statements></c-smart-bank-statements>
             </lightning-tab>
-
             <lightning-tab label="Cheques">
                 <c-smart-bank-cheques></c-smart-bank-cheques>
             </lightning-tab>
-
             <lightning-tab label="Loans">
                 <c-smart-bank-loans></c-smart-bank-loans>
             </lightning-tab>
-
             <lightning-tab label="Deposits">
                 <c-smart-bank-deposits></c-smart-bank-deposits>
             </lightning-tab>
-
             <lightning-tab label="Cards">
                 <c-smart-bank-cards></c-smart-bank-cards>
             </lightning-tab>
-
             <lightning-tab label="Bills">
                 <c-smart-bank-bill-pay></c-smart-bank-bill-pay>
             </lightning-tab>
-
-            <lightning-tab label="Notifications">
-                <c-smart-bank-notifications>
-                </c-smart-bank-notifications>
+            <lightning-tab label="Alerts">
+                <c-smart-bank-notifications></c-smart-bank-notifications>
             </lightning-tab>
-
         </lightning-tabset>
     </div>
 </template>

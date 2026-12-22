@@ -57,6 +57,7 @@ public without sharing class CardService {
             Expiry_Month_Year__c = mm + '/' + yy
         );
         insert card;
+        StaffAlertService.notifyStaff('Debit card requested', 'A new debit card request is waiting to be issued.', card.Id, false);
         return card;
     }
 

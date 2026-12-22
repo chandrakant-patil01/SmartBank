@@ -1,29 +1,44 @@
 <template>
-    <lightning-card title="My cards" icon-name="standard:contract">
+    <lightning-card class="sb-card" title="My cards (simulation)" icon-name="standard:contract">
         <div class="slds-p-horizontal_medium">
-            <p class="slds-text-color_weak slds-m-bottom_small">Only the last four digits are ever stored or shown. No PIN or CVV exists in this simulation.</p>
-            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
-            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+            <div class="sb-hero sb-hero-dark">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:payment_gateway" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Debit cards</div>
+                    <div class="sb-hero-sub">Only the last four digits are ever stored or shown. No PIN or CVV exists here.</div>
+                </div>
+            </div>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
+            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <template if:true={hasCards}>
                 <template for:each={rows} for:item="c">
-                    <div key={c.id} class="slds-box slds-m-bottom_small">
-                        <div class="slds-text-heading_small">{c.maskedNumber}</div>
-                        <div>Status: <lightning-badge label={c.status}></lightning-badge> · Expiry {c.expiry} · Account {c.accountMasked}</div>
-                        <div if:true={c.blockReason}>Reason: {c.blockReason}</div>
-                        <div class="slds-m-top_x-small">
-                            <lightning-button if:true={c.canActivate} data-id={c.id} label="Activate" onclick={handleActivate} disabled={isBusy}></lightning-button>
-                            <lightning-button if:true={c.canBlock} data-id={c.id} variant="destructive-text" label="Block" onclick={handleBlock} disabled={isBusy}></lightning-button>
-                            <lightning-button if:true={c.canReplace} data-id={c.id} label="Replace" onclick={handleReplace} disabled={isBusy}></lightning-button>
+                    <div key={c.id}>
+                        <div class="sb-plastic">
+                            <div class="sb-plastic-meta">SMARTBANK DEBIT</div>
+                            <div class="sb-plastic-no">{c.maskedNumber}</div>
+                            <div class="sb-plastic-meta">Expiry {c.expiry} · {c.accountMasked}</div>
+                        </div>
+                        <div class="sb-panel sb-panel-purple">
+                            <div class="sb-line">Status: <lightning-badge label={c.status}></lightning-badge></div>
+                            <div if:true={c.blockReason} class="sb-line">Reason: {c.blockReason}</div>
+                            <div class="sb-actions">
+                                <lightning-button if:true={c.canActivate} data-id={c.id} label="Activate" onclick={handleActivate} disabled={isBusy}></lightning-button>
+                                <lightning-button if:true={c.canBlock} data-id={c.id} variant="destructive-text" label="Block" onclick={handleBlock} disabled={isBusy}></lightning-button>
+                                <lightning-button if:true={c.canReplace} data-id={c.id} label="Replace" onclick={handleReplace} disabled={isBusy}></lightning-button>
+                            </div>
                         </div>
                     </div>
                 </template>
             </template>
-            <p if:false={hasCards}>You have no cards yet.</p>
+            <div if:false={hasCards} class="sb-empty"> You have no cards yet.</div>
 
-            <div class="slds-m-top_medium">
-                <lightning-combobox label="Request a new debit card for account" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
-                <lightning-button class="slds-m-top_small slds-m-bottom_medium" variant="brand" label="Request card" onclick={handleRequest} disabled={isBusy}></lightning-button>
+            <div class="sb-section">Request a new card</div>
+            <div class="sb-form">
+                <lightning-combobox label="Account for the new debit card" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Request card" onclick={handleRequest} disabled={isBusy}></lightning-button>
+                </div>
             </div>
         </div>
     </lightning-card>

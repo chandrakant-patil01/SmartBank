@@ -17,7 +17,7 @@ export default class SmartBankNotifications extends LightningElement {
     }
 
     get unread() { return this.items.filter((i) => !i.isRead).length; }
-    get rows() { return this.items.map((i) => ({ ...i, css: i.isRead ? 'slds-m-bottom_small' : 'slds-m-bottom_small slds-text-title_bold' })); }
+    get rows() { return this.items.map((i) => ({ ...i, css: i.isRead ? 'sb-note' : 'sb-note sb-note-unread' })); }
 
     async load() {
         try {

@@ -20,6 +20,7 @@ public without sharing class ChequeService {
         }
         Cheque_Book__c book = new Cheque_Book__c(Customer__c = customerId, Bank_Account__c = accountId, Status__c = 'Requested', Leaves__c = leaves);
         insert book;
+        StaffAlertService.notifyStaff('Cheque book requested', leaves + '-leaf cheque book is waiting to be issued.', book.Id, false);
         return book;
     }
 

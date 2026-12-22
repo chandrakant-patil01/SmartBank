@@ -1,16 +1,26 @@
 <template>
-    <lightning-card title="Notifications" icon-name="standard:announcement">
-        <lightning-button slot="actions" label="Mark all read" onclick={handleMarkAll} ></lightning-button>
+    <lightning-card class="sb-card" title="Notifications" icon-name="standard:announcement">
+        <lightning-button slot="actions" label="Mark all read" onclick={handleMarkAll}></lightning-button>
         <div class="slds-p-horizontal_medium">
-            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+            <div class="sb-hero sb-hero-orange">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:notification" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Your alerts</div>
+                    <div class="sb-hero-sub">Unread messages are highlighted.</div>
+                </div>
+            </div>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             <template for:each={rows} for:item="n">
                 <div key={n.id} class={n.css}>
-                    <div>{n.subject}</div>
-                    <div class="slds-text-color_weak">{n.body}</div>
-                    <lightning-formatted-date-time class="slds-text-body_small" value={n.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                    <lightning-icon icon-name="utility:email" size="x-small" class="sb-note-icon"></lightning-icon>
+                    <div>
+                        <div>{n.subject}</div>
+                        <div class="slds-text-color_weak">{n.body}</div>
+                        <lightning-formatted-date-time class="slds-text-body_small" value={n.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                    </div>
                 </div>
             </template>
-            <p if:false={items.length}>No notifications.</p>
+            <div if:false={items.length} class="sb-empty"> No notifications.</div>
         </div>
     </lightning-card>
 </template>

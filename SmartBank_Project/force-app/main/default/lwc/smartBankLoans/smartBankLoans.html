@@ -1,48 +1,59 @@
 <template>
-    <lightning-card title="Loans" icon-name="standard:product">
+    <lightning-card class="sb-card" title="Loans (simulation)" icon-name="standard:product">
         <div class="slds-p-horizontal_medium">
-            <div if:true={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
-            <div if:true={info} class="slds-text-color_success slds-m-bottom_small" role="status">{info}</div>
+            <div class="sb-hero sb-hero-purple">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:currency" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Loans</div>
+                    <div class="sb-hero-sub">Preview your EMI, apply and repay.</div>
+                </div>
+            </div>
+            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
+            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
-            <h3 class="slds-text-heading_small">My loans</h3>
+            <div class="sb-section">My loans</div>
             <template for:each={loans} for:item="l">
-                <div key={l.id} class="slds-box slds-m-bottom_small">
-                    <div class="slds-text-heading_small">{l.name} · {l.loanType} <lightning-badge label={l.status}></lightning-badge>
+                <div key={l.id} class="sb-panel sb-panel-purple">
+                    <div class="sb-panel-title">{l.name} · {l.loanType} <lightning-badge label={l.status}></lightning-badge>
                         <lightning-badge if:true={l.overdue} label="Overdue"></lightning-badge></div>
-                    <div>Principal <lightning-formatted-number value={l.principal} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                    <div class="sb-line">Principal <lightning-formatted-number value={l.principal} format-style="currency" currency-code="INR"></lightning-formatted-number>
                         · {l.rate}% p.a. · {l.tenure} months · EMI
                         <lightning-formatted-number value={l.emi} format-style="currency" currency-code="INR"></lightning-formatted-number></div>
-                    <div if:true={l.canRepay}>Outstanding
+                    <div if:true={l.canRepay} class="sb-line">Outstanding
                         <lightning-formatted-number value={l.outstanding} format-style="currency" currency-code="INR"></lightning-formatted-number>
                         · Next due <lightning-formatted-date-time value={l.nextDue} year="numeric" month="short" day="2-digit" time-zone="UTC"></lightning-formatted-date-time></div>
-                    <div class="slds-m-top_x-small">
+                    <div class="sb-actions">
                         <lightning-button data-id={l.id} label="View schedule" onclick={handleSchedule}></lightning-button>
                         <lightning-button if:true={l.canRepay} data-id={l.id} variant="brand" label="Pay next EMI" onclick={handleRepay} disabled={isBusy}></lightning-button>
                     </div>
                 </div>
             </template>
-            <p if:false={loans.length}>No loans yet.</p>
+            <div if:false={loans.length} class="sb-empty"> No loans yet.</div>
 
             <template if:true={hasSchedule}>
-                <h3 class="slds-text-heading_small slds-m-top_medium">Repayment schedule</h3>
+                <div class="sb-section">Repayment schedule</div>
                 <lightning-datatable key-field="key" data={schedule} columns={scheduleColumns} hide-checkbox-column></lightning-datatable>
             </template>
 
-            <h3 class="slds-text-heading_small slds-m-top_large">Apply for a loan</h3>
-            <lightning-combobox name="accountId" label="Repayment account" value={accountId} options={options} onchange={handleChange}></lightning-combobox>
-            <lightning-combobox name="loanType" label="Loan type" value={loanType} options={typeOptions} onchange={handleChange}></lightning-combobox>
-            <lightning-input name="principal" type="number" step="0.01" min="1" label="Amount (INR)" value={principal} onchange={handleChange}></lightning-input>
-            <lightning-input name="months" type="number" step="1" min="6" max="360" label="Tenure (months)" value={months} onchange={handleChange}></lightning-input>
-            <div class="slds-m-top_small slds-m-bottom_small">
-                <lightning-button label="Preview EMI" onclick={handlePreview}></lightning-button>
-                <lightning-button variant="brand" label="Apply" onclick={handleApply} disabled={isBusy}></lightning-button>
+            <div class="sb-section">Apply for a loan</div>
+            <div class="sb-form">
+                <lightning-combobox name="accountId" label="Repayment account" value={accountId} options={options} onchange={handleChange}></lightning-combobox>
+                <lightning-combobox name="loanType" label="Loan type" value={loanType} options={typeOptions} onchange={handleChange}></lightning-combobox>
+                <lightning-input name="principal" type="number" step="0.01" min="1" label="₹ Amount (INR)" value={principal} onchange={handleChange}></lightning-input>
+                <lightning-input name="months" type="number" step="1" min="6" max="360" label="Tenure (months)" value={months} onchange={handleChange}></lightning-input>
+                <div class="sb-actions">
+                    <lightning-button label="Preview EMI" onclick={handlePreview}></lightning-button>
+                    <lightning-button variant="brand" label="Apply" onclick={handleApply} disabled={isBusy}></lightning-button>
+                </div>
             </div>
-            <div if:true={quote} class="slds-box slds-m-bottom_medium">
-                Rate {quote.rate}% p.a. · EMI
-                <lightning-formatted-number value={quote.emi} format-style="currency" currency-code="INR"></lightning-formatted-number>
-                · Total payable
-                <lightning-formatted-number value={quote.totalPayable} format-style="currency" currency-code="INR"></lightning-formatted-number>
-                <div class="slds-text-color_weak">Illustrative only.</div>
+            <div if:true={quote} class="sb-msg sb-msg-info slds-m-top_small">
+                <lightning-icon icon-name="utility:info" size="x-small" class="sb-msg-ico"></lightning-icon>
+                <div>Rate {quote.rate}% p.a. · EMI
+                    <lightning-formatted-number value={quote.emi} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                    · Total payable
+                    <lightning-formatted-number value={quote.totalPayable} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                    <div class="sb-footnote">Illustrative only.</div>
+                </div>
             </div>
         </div>
     </lightning-card>
