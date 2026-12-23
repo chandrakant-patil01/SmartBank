@@ -28,7 +28,7 @@ public with sharing class SmartBankAccountController {
                 DestinationOption o = new DestinationOption();
                 o.accountId = a.Id;
                 o.accountNumber = a.Account_Number__c;
-                o.label = a.Name + ' - ' + a.Account_Number__c;
+                o.label = a.Account_Type__c + ' - ' + (a.Customer__r == null ? '' : a.Customer__r.Name) + ' - ' + a.Account_Number__c;
                 out.add(o);
             }
             return out;
@@ -40,9 +40,9 @@ public with sharing class SmartBankAccountController {
     private without sharing class DestinationReader {
         List<Bank_Account__c> read() {
             return [
-                SELECT Id, Name, Account_Number__c FROM Bank_Account__c
+                SELECT Id, Account_Type__c, Customer__r.Name, Account_Number__c FROM Bank_Account__c
                 WHERE Status__c = 'Active' AND Account_Number__c != null
-                ORDER BY Name ASC LIMIT 500
+                ORDER BY Customer__r.Name ASC, Account_Type__c ASC LIMIT 500
             ];
         }
     }
