@@ -1,5 +1,8 @@
 import { LightningElement } from 'lwc';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
+import getDestinationAccounts from '@salesforce/apex/SmartBankAccountController.getDestinationAccounts';
+import addBeneficiary from '@salesforce/apex/BeneficiaryController.addBeneficiary';
+import deactivateBeneficiary from '@salesforce/apex/BeneficiaryController.deactivateBeneficiary';
 import getMyBeneficiaries from '@salesforce/apex/BeneficiaryController.getMyBeneficiaries';
 import submitTransferValues from '@salesforce/apex/TransactionController.submitTransferValues';
 import { notify } from 'c/smartBankUtils';
@@ -45,14 +48,68 @@ export default class SmartBankTransfer extends LightningElement {
             .filter((a) => a.status === 'Active')
             .map((a) => ({ label: a.accountType + ' ' + a.maskedNumber, value: a.id }));
     }
+    destinations = [];
+    showAdd = false;
+    benName = '';
+    benBank = '';
+    benAccount = '';
+    benIfsc = '';
+    get addToggleLabel() { return this.showAdd ? 'Cancel' : 'Add new beneficiary'; }
+    get canRemove() { return !!this.beneficiaryId && !this.showAdd; }
+    toggleAdd() { this.showAdd = !this.showAdd; }
+    handleBenChange(event) {
+        const f = event.target.name;
+        const v = event.detail.value;
+        if (f === 'benName') this.benName = v;
+        else if (f === 'benBank') this.benBank = v;
+        else if (f === 'benAccount') this.benAccount = v;
+        else if (f === 'benIfsc') this.benIfsc = v;
+    }
+    async handleAddBeneficiary() {
+        this.isSubmitting = true;
+        try {
+            const id = await addBeneficiary({
+                name: this.benName, bankName: this.benBank, accountNumber: this.benAccount,
+                ifsc: this.benIfsc, rail: this.mode
+            });
+            this.beneficiaries = await getMyBeneficiaries();
+            this.beneficiaryId = id;
+            this.benName = ''; this.benBank = ''; this.benAccount = ''; this.benIfsc = '';
+            this.showAdd = false;
+            notify(this, 'Beneficiary saved', 'You can now send money to this beneficiary.', 'success');
+        } catch (e) {
+            notify(this, 'Beneficiary not saved', this.reduceError(e), 'error');
+        } finally {
+            this.isSubmitting = false;
+        }
+    }
+    async handleRemove() {
+        try {
+            await deactivateBeneficiary({ beneficiaryId: this.beneficiaryId });
+            this.beneficiaries = await getMyBeneficiaries();
+            this.beneficiaryId = undefined;
+            notify(this, 'Beneficiary removed', 'The payee was removed from your list.', 'success');
+        } catch (e) {
+            notify(this, 'Could not remove', this.reduceError(e), 'error');
+        }
+    }
+    get destinationOptions() {
+        return this.destinations
+            .filter((d) => {
+                const from = this.accounts.find((a) => a.id === this.fromAccountId);
+                return !from || d.accountId !== from.id;
+            })
+            .map((d) => ({ label: d.label, value: d.accountNumber }));
+    }
     get beneficiaryOptions() {
-        return this.beneficiaries.map((b) => ({ label: b.name + ' ' + b.maskedAccount, value: b.id }));
+        return this.beneficiaries.map((b) => ({ label: b.name + ' - ' + (b.bankName || '') + ' ' + b.maskedAccount, value: b.id }));
     }
     get isInternal() { return this.mode === 'INTERNAL'; }
 
     async load() {
         try {
-            const [accounts, beneficiaries] = await Promise.all([getMyAccounts(), getMyBeneficiaries()]);
+            const [accounts, beneficiaries, destinations] = await Promise.all([getMyAccounts(), getMyBeneficiaries(), getDestinationAccounts()]);
+            this.destinations = destinations;
             this.accounts = accounts;
             this.beneficiaries = beneficiaries;
             const def = accounts.find((a) => a.isDefault && a.status === 'Active') || accounts.find((a) => a.status === 'Active');
@@ -76,7 +133,7 @@ export default class SmartBankTransfer extends LightningElement {
     async handleSubmit() {
         this.error = undefined;
         this.receipt = undefined;
-        const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox')];
+        const inputs = [...this.template.querySelectorAll('lightning-combobox, lightning-input[name="amount"], lightning-input[name="remarks"]')];
         const valid = inputs.reduce((ok, el) => { el.reportValidity(); return ok && el.checkValidity(); }, true);
         if (!valid) {
             return;

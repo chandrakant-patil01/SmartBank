@@ -12,6 +12,41 @@ public with sharing class SmartBankAccountController {
         @AuraEnabled public Boolean isDefault;
     }
 
+    public class DestinationOption {
+        @AuraEnabled public String label;
+        @AuraEnabled public String accountNumber;
+        @AuraEnabled public Id accountId;
+    }
+
+    /** Simulation only: lists every active SmartBank account as "Name - Account number" for the transfer screen. */
+    @AuraEnabled(cacheable=false)
+    public static List<DestinationOption> getDestinationAccounts() {
+        try {
+            CustomerContext.requireContactId();
+            List<DestinationOption> out = new List<DestinationOption>();
+            for (Bank_Account__c a : new DestinationReader().read()) {
+                DestinationOption o = new DestinationOption();
+                o.accountId = a.Id;
+                o.accountNumber = a.Account_Number__c;
+                o.label = a.Name + ' - ' + a.Account_Number__c;
+                out.add(o);
+            }
+            return out;
+        } catch (Exception e) {
+            throw ControllerSupport.wrap(e);
+        }
+    }
+
+    private without sharing class DestinationReader {
+        List<Bank_Account__c> read() {
+            return [
+                SELECT Id, Name, Account_Number__c FROM Bank_Account__c
+                WHERE Status__c = 'Active' AND Account_Number__c != null
+                ORDER BY Name ASC LIMIT 500
+            ];
+        }
+    }
+
     @AuraEnabled(cacheable=false)
     public static List<AccountView> getMyAccounts() {
         try {

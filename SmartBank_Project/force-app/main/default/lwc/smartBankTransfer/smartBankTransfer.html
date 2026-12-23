@@ -30,11 +30,31 @@
                 <lightning-combobox name="mode" label="Transfer mode" value={mode} options={modeOptions} onchange={handleChange} required></lightning-combobox>
 
                 <template if:true={isInternal}>
-                    <lightning-input name="toAccountNumber" label="Destination SmartBank account number" value={toAccountNumber} onchange={handleChange} required></lightning-input>
+                    <lightning-combobox name="toAccountNumber" label="Destination account" value={toAccountNumber} options={destinationOptions} onchange={handleChange} required
+                        placeholder="Select account" message-when-value-missing="Choose a destination account"></lightning-combobox>
                 </template>
                 <template if:false={isInternal}>
                     <lightning-combobox name="beneficiary" label="Beneficiary" value={beneficiaryId} options={beneficiaryOptions} onchange={handleChange} required
                         message-when-value-missing="Add a beneficiary first"></lightning-combobox>
+                    <div class="sb-actions">
+                        <lightning-button variant="neutral" label={addToggleLabel} onclick={toggleAdd}></lightning-button>
+                        <template if:true={canRemove}>
+                            <lightning-button variant="destructive-text" label="Remove selected" onclick={handleRemove}></lightning-button>
+                        </template>
+                    </div>
+                    <template if:true={showAdd}>
+                        <div class="sb-panel">
+                            <div class="sb-panel-title">New beneficiary</div>
+                            <div class="sb-footnote">A beneficiary is a saved payee outside your own account list (another bank or person). Add once, then reuse for NEFT, RTGS or IMPS. Simulation: use dummy details.</div>
+                            <lightning-input name="benName" label="Beneficiary name" maxlength="80" value={benName} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benBank" label="Bank name" maxlength="100" value={benBank} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benAccount" label="Account number (9-18 digits)" maxlength="18" value={benAccount} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benIfsc" label="IFSC code (e.g. ABCD0123456)" maxlength="11" value={benIfsc} onchange={handleBenChange}></lightning-input>
+                            <div class="sb-actions">
+                                <lightning-button variant="brand" label="Save beneficiary" onclick={handleAddBeneficiary} disabled={isSubmitting}></lightning-button>
+                            </div>
+                        </div>
+                    </template>
                 </template>
 
                 <lightning-input name="amount" type="number" step="0.01" min="0.01" label="₹ Amount (INR)" value={amount} onchange={handleChange} required></lightning-input>
