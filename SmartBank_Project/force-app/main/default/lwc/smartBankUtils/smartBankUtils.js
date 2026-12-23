@@ -21,26 +21,33 @@ export function newKey() {
 
 export function downloadBase64(fileName, mimeType, base64) {
     const bytes = atob(base64);
-    const arr = new Uint8Array(bytes.length);
-    for (let i = 0; i < bytes.length; i++) {
-        arr[i] = bytes.charCodeAt(i);
-    }
-    const isText = mimeType && mimeType.indexOf('text/') === 0;
-    // UTF-8 byte order mark so Excel opens text files (CSV) with the rupee sign and accents intact.
-    const parts = isText ? [new Uint8Array([0xef, 0xbb, 0xbf]), arr] : [arr];
-    const url = URL.createObjectURL(new Blob(parts, { type: isText ? mimeType + ';charset=utf-8' : mimeType }));
+    const isText = !!mimeType && mimeType.indexOf('text/') === 0;
     const a = document.createElement('a');
-    a.href = isText ? 'data:' + mimeType + ';charset=utf-8;base64,' + btoa(unescape(encodeURIComponent('\ufeff')) + bytes) : url;
+    let url;
+    if (isText) {
+        // Lightning Web Security rejects Blobs with a text/csv type, so text files use a data URI (no Blob).
+        // The UTF-8 byte order mark makes Excel show the rupee sign and accents correctly.
+        a.href = 'data:text/csv;charset=utf-8;base64,' + btoa('\u00ef\u00bb\u00bf' + bytes);
+    } else {
+        const arr = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+            arr[i] = bytes.charCodeAt(i);
+        }
+        url = URL.createObjectURL(new Blob([arr], { type: mimeType }));
+        a.href = url;
+    }
     a.download = fileName;
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    // Revoke later: revoking straight after click can cancel the download in some browsers.
+    // Remove/revoke later: doing it straight after the click can cancel the download in some browsers.
     setTimeout(() => {
         if (a.parentNode) {
             a.parentNode.removeChild(a);
         }
-        URL.revokeObjectURL(url);
+        if (url) {
+            URL.revokeObjectURL(url);
+        }
     }, 1500);
 }
 
