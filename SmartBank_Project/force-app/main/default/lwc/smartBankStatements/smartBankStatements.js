@@ -2,7 +2,7 @@ import { LightningElement } from 'lwc';
 import exportStatement from '@salesforce/apex/StatementExportController.exportStatement';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions, downloadBase64 } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const FORMATS = [{ label: 'CSV (spreadsheet)', value: 'CSV' }, { label: 'PDF', value: 'PDF' }];
 
@@ -58,6 +58,9 @@ export default class SmartBankStatements extends LightningElement {
     }
 
     async handleDownload() {
+        if (!validateForm(this.template)) {
+            return;
+        }
         this.error = undefined;
         this.info = undefined;
         this.isBusy = true;
@@ -67,6 +70,9 @@ export default class SmartBankStatements extends LightningElement {
             });
             downloadBase64(file.fileName, file.mimeType, file.base64);
             this.info = 'Downloaded ' + file.fileName + ' (' + file.rowCount + ' entries).';
+            this.fromDate = undefined;
+            this.toDate = undefined;
+            this.format = 'PDF';
         } catch (e) {
             this.error = reduceError(e);
         } finally {

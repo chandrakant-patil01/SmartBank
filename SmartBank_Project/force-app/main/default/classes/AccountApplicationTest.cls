@@ -90,6 +90,27 @@ private class AccountApplicationTest {
     }
 
     @IsTest
+    static void existingAccountSameBranchAndTypeBlocksNewApplication() {
+        Bank_Branch__c br = TestDataFactory.branch();
+        Contact c = TestDataFactory.customer('Dup');
+        TestDataFactory.account(c.Id, br.Id, 0);
+        try {
+            AccountApplicationService.submit(c.Id, 'Savings', br.Id, null, null, true);
+            Assert.fail('Expected existing-account rejection');
+        } catch (BankingException e) {
+            Assert.isTrue(e.getMessage().contains('already have'));
+        }
+        Assert.isNotNull(AccountApplicationService.submit(c.Id, 'Current', br.Id, null, null, true));
+    }
+
+    @IsTest
+    static void newBeneficiaryIsActiveImmediately() {
+        Contact c = TestDataFactory.customer('Ben');
+        Beneficiary__c b = BeneficiaryService.add(c.Id, 'Vendor', 'Bank', '123456789012', 'ABCD0123456', 'NEFT');
+        Assert.areEqual('Active', [SELECT Status__c FROM Beneficiary__c WHERE Id = :b.Id].Status__c);
+    }
+
+    @IsTest
     static void duplicateOpenApplicationAndMissingDeclarationAreRejected() {
         Bank_Branch__c br = TestDataFactory.branch();
         Contact c = TestDataFactory.customer('Gamma');

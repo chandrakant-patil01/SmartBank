@@ -10,21 +10,6 @@
             </div>
 
 
-            <template if:true={receipt}>
-                <div class="sb-msg sb-msg-ok" role="status">
-                    <lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon>
-                    <div>
-                        <div class="sb-panel-title">{receipt.message}</div>
-                        <div> Reference: <strong>{receipt.reference}</strong></div>
-                        <div> Status: {receipt.status} · {receipt.transactionType}</div>
-                        <div> Amount: <lightning-formatted-number value={receipt.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
-                            <template if:true={receipt.chargeAmount}> + charge <lightning-formatted-number value={receipt.chargeAmount} format-style="currency" currency-code="INR"></lightning-formatted-number></template>
-                        </div>
-                        <div> Time: <lightning-formatted-date-time value={receipt.postedAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></div>
-                    </div>
-                </div>
-            </template>
-
             <div class="sb-form">
                 <lightning-combobox name="from" label="From account" value={fromAccountId} options={accountOptions} onchange={handleChange} required></lightning-combobox>
                 <lightning-combobox name="mode" label="Transfer mode" value={mode} options={modeOptions} onchange={handleChange} required></lightning-combobox>
@@ -43,13 +28,13 @@
                         </template>
                     </div>
                     <template if:true={showAdd}>
-                        <div class="sb-panel">
+                        <div class="sb-panel sb-ben-form">
                             <div class="sb-panel-title">New beneficiary</div>
                             <div class="sb-footnote">A beneficiary is a saved payee outside your own account list (another bank or person). Add once, then reuse for NEFT, RTGS or IMPS. Simulation: use dummy details.</div>
-                            <lightning-input name="benName" label="Beneficiary name" maxlength="80" value={benName} onchange={handleBenChange}></lightning-input>
-                            <lightning-input name="benBank" label="Bank name" maxlength="100" value={benBank} onchange={handleBenChange}></lightning-input>
-                            <lightning-input name="benAccount" label="Account number (9-18 digits)" maxlength="18" value={benAccount} onchange={handleBenChange}></lightning-input>
-                            <lightning-input name="benIfsc" label="IFSC code (e.g. ABCD0123456)" maxlength="11" value={benIfsc} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benName" required label="Beneficiary name" maxlength="80" value={benName} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benBank" required label="Bank name" maxlength="100" value={benBank} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benAccount" required label="Account number (9-18 digits)" maxlength="18" value={benAccount} onchange={handleBenChange}></lightning-input>
+                            <lightning-input name="benIfsc" required label="IFSC code (e.g. ABCD0123456)" maxlength="11" value={benIfsc} onchange={handleBenChange}></lightning-input>
                             <div class="sb-actions">
                                 <lightning-button variant="brand" label="Save beneficiary" onclick={handleAddBeneficiary} disabled={isSubmitting}></lightning-button>
                             </div>

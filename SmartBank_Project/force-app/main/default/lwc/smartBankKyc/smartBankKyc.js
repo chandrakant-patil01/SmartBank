@@ -1,7 +1,7 @@
 import { LightningElement } from 'lwc';
 import getMyKycDocuments from '@salesforce/apex/KYCController.getMyKycDocuments';
 import submitKycWithFile from '@salesforce/apex/KYCController.submitKycWithFile';
-import { reduceError, notify } from 'c/smartBankUtils';
+import { reduceError, notify, validateForm } from 'c/smartBankUtils';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -69,6 +69,9 @@ export default class SmartBankKyc extends LightningElement {
     }
 
     async handleSubmit() {
+        if (!validateForm(this.template)) {
+            return;
+        }
         if (!this.fileData) {
             notify(this, 'Choose a document', 'Select a PDF, JPG or PNG file to upload.', 'error');
             return;
@@ -82,6 +85,7 @@ export default class SmartBankKyc extends LightningElement {
                 base64Data: this.fileData
             });
             notify(this, 'KYC submitted', 'A bank employee will verify your document.', 'success');
+            this.documentType = 'Identity Proof';
             this.maskedReference = '';
             this.fileName = undefined;
             this.fileData = undefined;

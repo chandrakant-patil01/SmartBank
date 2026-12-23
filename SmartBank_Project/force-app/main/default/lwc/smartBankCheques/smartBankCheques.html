@@ -10,9 +10,9 @@
             </div>
 
             <div class="sb-section">Request a cheque book</div>
-            <div class="sb-form">
-                <lightning-combobox label="Account" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
-                <lightning-combobox label="Leaves" value={leaves} options={leafOptions} onchange={handleLeaves}></lightning-combobox>
+            <div class="sb-form sb-request-form">
+                <lightning-combobox label="Account" required value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
+                <lightning-combobox label="Leaves" required value={leaves} options={leafOptions} onchange={handleLeaves}></lightning-combobox>
                 <div class="sb-actions">
                     <lightning-button variant="brand" label="Request cheque book" onclick={handleRequest} disabled={isBusy}></lightning-button>
                 </div>

@@ -6,7 +6,7 @@ import blockCard from '@salesforce/apex/CardController.blockCard';
 import replaceCard from '@salesforce/apex/CardController.replaceCard';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 export default class SmartBankCards extends LightningElement {
     cards = [];
@@ -65,21 +65,33 @@ export default class SmartBankCards extends LightningElement {
     handleAccount(event) { this.accountId = event.detail.value; }
 
     async run(fn, message) {
-        this.error = undefined;
-        this.info = undefined;
         this.isBusy = true;
+        let ok = false;
         try {
             await fn();
-            this.info = message;
-            await this.load();
+            ok = true;
+            notify(this, 'Done', message, 'success');
         } catch (e) {
-            this.error = reduceError(e);
+            notify(this, 'Request not processed', reduceError(e), 'error');
         } finally {
             this.isBusy = false;
         }
+        if (ok) {
+            try {
+                await this.load();
+            } catch (e) {
+                notify(this, 'Could not refresh', reduceError(e), 'error');
+            }
+        }
+        return ok;
     }
 
-    handleRequest() { return this.run(() => requestCard({ accountId: this.accountId }), 'Card requested (simulation).'); }
+    handleRequest() {
+        if (!validateForm(this.template, 'lightning-combobox')) {
+            return undefined;
+        }
+        return this.run(() => requestCard({ accountId: this.accountId }), 'Card requested (simulation).');
+    }
     handleActivate(event) { const id = event.target.dataset.id; return this.run(() => activateCard({ cardId: id }), 'Card activated.'); }
     handleBlock(event) { const id = event.target.dataset.id; return this.run(() => blockCard({ cardId: id, reason: 'Blocked by customer' }), 'Card blocked.'); }
     handleReplace(event) { const id = event.target.dataset.id; return this.run(() => replaceCard({ cardId: id, reason: 'Replacement requested by customer' }), 'Replacement requested.'); }

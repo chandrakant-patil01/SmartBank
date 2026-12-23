@@ -6,7 +6,7 @@ import openRecurringDeposit from '@salesforce/apex/DepositController.openRecurri
 import payRdInstallment from '@salesforce/apex/DepositController.payRdInstallment';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, newKey, accountOptions } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const KINDS = [{ label: 'Fixed deposit (FD)', value: 'FD' }, { label: 'Recurring deposit (RD)', value: 'RD' }];
 
@@ -71,6 +71,9 @@ export default class SmartBankDeposits extends LightningElement {
 
     async handlePreview() {
         this.error = undefined;
+        if (!validateForm(this.template)) {
+            return;
+        }
         try {
             this.quote = await preview({ kind: this.kind, amount: Number(this.amount), months: Number(this.months) });
         } catch (e) {
@@ -79,6 +82,9 @@ export default class SmartBankDeposits extends LightningElement {
     }
 
     async handleOpen() {
+        if (!validateForm(this.template)) {
+            return;
+        }
         this.error = undefined;
         this.info = undefined;
         this.isBusy = true;
@@ -90,7 +96,9 @@ export default class SmartBankDeposits extends LightningElement {
                 await openRecurringDeposit({ accountId: this.accountId, monthly: Number(this.amount), months: Number(this.months) });
             }
             this.info = 'Deposit opened (simulation).';
+            this.kind = 'FD';
             this.amount = undefined;
+            this.months = 12;
             this.quote = undefined;
             await this.load();
         } catch (e) {

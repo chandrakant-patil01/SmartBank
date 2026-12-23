@@ -2,7 +2,7 @@ import { LightningElement } from 'lwc';
 import getBranches from '@salesforce/apex/AccountApplicationController.getBranches';
 import getMyApplications from '@salesforce/apex/AccountApplicationController.getMyApplications';
 import submitApplication from '@salesforce/apex/AccountApplicationController.submitApplication';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 export default class SmartBankAccountApplication extends LightningElement {
     typeOptions = [{ label: 'Savings', value: 'Savings' }, { label: 'Current', value: 'Current' }];
@@ -65,8 +65,7 @@ export default class SmartBankAccountApplication extends LightningElement {
     async handleSubmit() {
         this.error = undefined;
         this.success = undefined;
-        const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox')];
-        if (!inputs.reduce((ok, el) => { el.reportValidity(); return ok && el.checkValidity(); }, true)) {
+        if (!validateForm(this.template)) {
             return;
         }
         this.isSubmitting = true;
@@ -79,6 +78,10 @@ export default class SmartBankAccountApplication extends LightningElement {
                 declarationAccepted: this.declaration
             });
             this.success = 'Application submitted. We will notify you once it has been reviewed.';
+            this.accountType = 'Savings';
+            this.branchId = undefined;
+            this.nomineeName = '';
+            this.nomineeRelationship = '';
             this.declaration = false;
             this.applications = await getMyApplications();
         } catch (e) {

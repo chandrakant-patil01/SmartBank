@@ -27,11 +27,18 @@ export default class SmartBankNotifications extends LightningElement {
     }
 
     get unread() { return this.items.filter((i) => !i.isRead).length; }
+    get noUnread() { return this.unread === 0; }
+    get cardTitle() { return this.unread > 0 ? 'Notifications \uD83D\uDD34' : 'Notifications'; }
+
+    announce() {
+        this.dispatchEvent(new CustomEvent('unreadchange', { detail: { count: this.unread }, bubbles: true, composed: true }));
+    }
     get rows() { return this.items.map((i) => ({ ...i, css: i.isRead ? 'sb-note' : 'sb-note sb-note-unread' })); }
 
     async load() {
         try {
             this.items = await getMyNotifications();
+            this.announce();
         } catch (e) {
             this.error = reduceError(e);
         }
@@ -41,6 +48,7 @@ export default class SmartBankNotifications extends LightningElement {
         try {
             await markAllRead();
             await this.load();
+            notify(this, 'Done', 'All notifications marked as read.', 'success');
         } catch (e) {
             this.error = reduceError(e);
         }

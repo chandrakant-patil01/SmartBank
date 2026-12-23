@@ -5,7 +5,7 @@ import requestChequeBook from '@salesforce/apex/ChequeController.requestChequeBo
 import stopCheque from '@salesforce/apex/ChequeController.stopCheque';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const LEAVES = [10, 25, 50, 100].map((n) => ({ label: n + ' leaves', value: String(n) }));
 
@@ -69,33 +69,53 @@ export default class SmartBankCheques extends LightningElement {
     cancelStop() { this.stopId = undefined; }
 
     async run(fn, message) {
-        this.error = undefined;
-        this.info = undefined;
         this.isBusy = true;
+        let ok = false;
         try {
             await fn();
-            this.info = message;
-            await this.load();
+            ok = true;
+            notify(this, 'Done', message, 'success');
         } catch (e) {
-            this.error = reduceError(e);
+            notify(this, 'Request not processed', reduceError(e), 'error');
         } finally {
             this.isBusy = false;
         }
+        if (ok) {
+            try {
+                await this.load();
+            } catch (e) {
+                notify(this, 'Could not refresh', reduceError(e), 'error');
+            }
+        }
+        return ok;
     }
 
-    handleRequest() {
+    async handleRequest() {
+        if (!validateForm(this.template, '.sb-request-form lightning-combobox')) {
+            return undefined;
+        }
+        const ok = await this.requestBook();
+        if (ok) {
+            this.leaves = '25';
+        }
+        return ok;
+    }
+
+    requestBook() {
         return this.run(() => requestChequeBook({ accountId: this.accountId, leaves: Number(this.leaves) }), 'Cheque book requested. A branch employee will issue it.');
     }
 
     async confirmStop() {
         if (!this.stopReason || !this.stopReason.trim()) {
-            this.error = 'Enter a reason for stopping the payment.';
+            validateForm(this.template, 'lightning-textarea');
+            notify(this, 'Reason required', 'Enter a reason for stopping the payment.', 'error');
             return;
         }
         const id = this.stopId;
-        await this.run(() => stopCheque({ chequeId: id, reason: this.stopReason }), 'Payment stopped on the cheque.');
-        if (!this.error) {
+        const ok = await this.run(() => stopCheque({ chequeId: id, reason: this.stopReason }), 'Payment stopped on the cheque.');
+        if (ok) {
             this.stopId = undefined;
+            this.stopReason = '';
         }
     }
 }

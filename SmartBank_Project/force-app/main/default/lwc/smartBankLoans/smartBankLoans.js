@@ -6,7 +6,7 @@ import getSchedule from '@salesforce/apex/LoanController.getSchedule';
 import repayEmi from '@salesforce/apex/LoanController.repayEmi';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const TYPES = ['Personal', 'Home', 'Education', 'Vehicle'].map((t) => ({ label: t, value: t }));
 const SCHEDULE_COLUMNS = [
@@ -97,6 +97,9 @@ export default class SmartBankLoans extends LightningElement {
 
     async handlePreview() {
         this.error = undefined;
+        if (!validateForm(this.template)) {
+            return;
+        }
         try {
             this.quote = await previewEmi({ loanType: this.loanType, principal: Number(this.principal), months: Number(this.months) });
         } catch (e) {
@@ -104,11 +107,21 @@ export default class SmartBankLoans extends LightningElement {
         }
     }
 
-    handleApply() {
-        return this.run(
-            () => applyForLoan({ accountId: this.accountId, loanType: this.loanType, principal: Number(this.principal), months: Number(this.months) }),
+    async handleApply() {
+        if (!validateForm(this.template)) {
+            return undefined;
+        }
+        const ok = await this.run(
+            async () => { await applyForLoan({ accountId: this.accountId, loanType: this.loanType, principal: Number(this.principal), months: Number(this.months) }); return true; },
             'Loan application submitted (simulation). A branch employee will review it.'
         );
+        if (ok === true) {
+            this.loanType = 'Personal';
+            this.principal = undefined;
+            this.months = 12;
+            this.quote = undefined;
+        }
+        return ok;
     }
 
     scrollToSchedule = false;

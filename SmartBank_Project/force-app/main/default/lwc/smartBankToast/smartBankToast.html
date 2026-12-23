@@ -1,0 +1,14 @@
+<template>
+    <div class="sbt-host" aria-live="polite">
+        <template for:each={toasts} for:item="t">
+            <div key={t.id} class={t.css} role={t.role}>
+                <lightning-icon icon-name={t.icon} size="small" variant="inverse" class="sbt-icon"></lightning-icon>
+                <div class="sbt-body">
+                    <div class="sbt-title">{t.title}</div>
+                    <div class="sbt-msg">{t.message}</div>
+                </div>
+                <button type="button" class="sbt-close" data-id={t.id} onclick={handleClose} aria-label="Close">&times;</button>
+            </div>
+        </template>
+    </div>
+</template>

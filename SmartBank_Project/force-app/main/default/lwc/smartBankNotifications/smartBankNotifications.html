@@ -1,6 +1,6 @@
 <template>
-    <lightning-card class="sb-card" title="Notifications" icon-name="standard:announcement">
-        <lightning-button slot="actions" label="Mark all read" onclick={handleMarkAll}></lightning-button>
+    <lightning-card class="sb-card" title={cardTitle} icon-name="standard:announcement">
+        <lightning-button slot="actions" label="Mark all read" onclick={handleMarkAll} disabled={noUnread}></lightning-button>
         <div class="slds-p-horizontal_medium">
             <div class="sb-hero sb-hero-orange">
                 <div class="sb-hero-icon"><lightning-icon icon-name="utility:notification" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>

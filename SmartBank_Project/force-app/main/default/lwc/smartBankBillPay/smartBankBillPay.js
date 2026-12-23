@@ -3,7 +3,7 @@ import getMyBillPayments from '@salesforce/apex/BillPaymentController.getMyBillP
 import payBill from '@salesforce/apex/BillPaymentController.payBill';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, newKey, accountOptions } from 'c/smartBankUtils';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const CATEGORIES = ['Electricity', 'Water', 'Gas', 'Mobile', 'Internet', 'DTH'].map((c) => ({ label: c, value: c }));
 
@@ -64,8 +64,7 @@ export default class SmartBankBillPay extends LightningElement {
     }
 
     async handlePay() {
-        const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox')];
-        if (!inputs.reduce((ok, el) => { el.reportValidity(); return ok && el.checkValidity(); }, true)) {
+        if (!validateForm(this.template)) {
             return;
         }
         this.error = undefined;
@@ -79,6 +78,9 @@ export default class SmartBankBillPay extends LightningElement {
             this.requestKey = newKey();
             this.info = 'Bill paid (simulation). Receipt ' + bill.name + ' · ' + bill.status;
             this.amount = undefined;
+            this.billerName = '';
+            this.consumerReference = '';
+            this.category = 'Electricity';
             await this.load();
         } catch (e) {
             this.error = reduceError(e);

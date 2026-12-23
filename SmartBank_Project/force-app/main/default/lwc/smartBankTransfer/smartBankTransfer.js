@@ -5,7 +5,7 @@ import addBeneficiary from '@salesforce/apex/BeneficiaryController.addBeneficiar
 import deactivateBeneficiary from '@salesforce/apex/BeneficiaryController.deactivateBeneficiary';
 import getMyBeneficiaries from '@salesforce/apex/BeneficiaryController.getMyBeneficiaries';
 import submitTransferValues from '@salesforce/apex/TransactionController.submitTransferValues';
-import { notify } from 'c/smartBankUtils';
+import { notify, validateForm } from 'c/smartBankUtils';
 
 const MODES = [
     { label: 'Within SmartBank (internal)', value: 'INTERNAL' },
@@ -66,6 +66,9 @@ export default class SmartBankTransfer extends LightningElement {
         else if (f === 'benIfsc') this.benIfsc = v;
     }
     async handleAddBeneficiary() {
+        if (!validateForm(this.template, '.sb-ben-form lightning-input')) {
+            return;
+        }
         this.isSubmitting = true;
         try {
             const id = await addBeneficiary({
@@ -133,9 +136,7 @@ export default class SmartBankTransfer extends LightningElement {
     async handleSubmit() {
         this.error = undefined;
         this.receipt = undefined;
-        const inputs = [...this.template.querySelectorAll('lightning-combobox, lightning-input[name="amount"], lightning-input[name="remarks"]')];
-        const valid = inputs.reduce((ok, el) => { el.reportValidity(); return ok && el.checkValidity(); }, true);
-        if (!valid) {
+        if (!validateForm(this.template, 'lightning-combobox, lightning-input[name="amount"], lightning-input[name="remarks"]')) {
             return;
         }
         // Fall back to the account shown in the box if the change event was missed.
@@ -162,6 +163,9 @@ export default class SmartBankTransfer extends LightningElement {
             this.amount = undefined;
             this.remarks = '';
             this.toAccountNumber = '';
+            this.beneficiaryId = undefined;
+            this.mode = 'INTERNAL';
+            this.receipt = undefined;
             this.dispatchEvent(new CustomEvent('transfercomplete', { bubbles: true, composed: true }));
         } catch (e) {
             this.error = this.reduceError(e);           // same key is kept so a retry cannot double-post

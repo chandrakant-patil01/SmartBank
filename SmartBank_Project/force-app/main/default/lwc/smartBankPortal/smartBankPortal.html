@@ -1,5 +1,6 @@
 <template>
-    <div class="slds-p-around_small">
+    <div class="slds-p-around_small" onsbtoast={handleToast}>
+        <c-smart-bank-toast></c-smart-bank-toast>
         <div class="sb-hero sb-hero-dark sb-hero-profile" onkeydown={handleKeydown}>
             <div class="sb-hero-icon"><lightning-icon icon-name="utility:lock" size="small" variant="inverse" class="sb-ico"></lightning-icon></div>
             <div class="sb-hero-text">
@@ -55,8 +56,8 @@
             <lightning-tab label="Bills">
                 <c-smart-bank-bill-pay></c-smart-bank-bill-pay>
             </lightning-tab>
-            <lightning-tab label="Alerts">
-                <c-smart-bank-notifications></c-smart-bank-notifications>
+            <lightning-tab label={alertsLabel}>
+                <c-smart-bank-notifications onunreadchange={handleUnreadChange}></c-smart-bank-notifications>
             </lightning-tab>
         </lightning-tabset>
     </div>

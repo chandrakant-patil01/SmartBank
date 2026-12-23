@@ -22,6 +22,13 @@ public without sharing class AccountApplicationService {
         if (branches.isEmpty()) {
             throw new BankingException('The selected branch is not available.');
         }
+        Integer existingAccounts = [
+            SELECT COUNT() FROM Bank_Account__c
+            WHERE Customer__c = :customerId AND Branch__c = :branchId AND Account_Type__c = :accountType AND Status__c != 'Closed'
+        ];
+        if (existingAccounts > 0) {
+            throw new BankingException('You already have a ' + accountType + ' account at this branch. Choose a different branch or account type.');
+        }
         Integer openCount = [
             SELECT COUNT() FROM Account_Application__c
             WHERE Customer__c = :customerId AND Account_Type__c = :accountType AND Status__c IN :OPEN_STATUSES

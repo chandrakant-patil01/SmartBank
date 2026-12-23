@@ -33,7 +33,7 @@
 
             <div class="sb-section">Request a new card</div>
             <div class="sb-form">
-                <lightning-combobox label="Account for the new debit card" value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
+                <lightning-combobox label="Account for the new debit card" required value={accountId} options={options} onchange={handleAccount}></lightning-combobox>
                 <div class="sb-actions">
                     <lightning-button variant="brand" label="Request card" onclick={handleRequest} disabled={isBusy}></lightning-button>
                 </div>

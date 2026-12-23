@@ -28,7 +28,9 @@ public without sharing class BeneficiaryService {
             Bank_Name__c = bankName.trim().left(100),
             Account_Number__c = acct,
             IFSC_Code__c = code,
-            Preferred_Rail__c = rail
+            Preferred_Rail__c = rail,
+            Status__c = 'Active',
+            Activation_Date__c = System.now()
         );
         // Linked SmartBank account (if the number is one of ours): enables credit to the real simulated account.
         List<Bank_Account__c> ours = [SELECT Id FROM Bank_Account__c WHERE Account_Number__c = :acct AND Status__c = 'Active' LIMIT 1];
