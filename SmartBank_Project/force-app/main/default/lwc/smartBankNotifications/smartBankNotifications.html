@@ -9,7 +9,6 @@
                     <div class="sb-hero-sub">Unread messages are highlighted.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             <template for:each={rows} for:item="n">
                 <div key={n.id} class={n.css}>
                     <lightning-icon icon-name="utility:email" size="x-small" class="sb-note-icon"></lightning-icon>

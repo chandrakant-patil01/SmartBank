@@ -8,8 +8,6 @@
                     <div class="sb-hero-sub">Only the last four digits are ever stored or shown. No PIN or CVV exists here.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <template if:true={hasCards}>
                 <template for:each={rows} for:item="c">

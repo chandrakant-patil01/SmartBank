@@ -9,6 +9,7 @@ import isManager from '@salesforce/customPermission/Approve_Manager_Level';
 import submitCheque from '@salesforce/apex/StaffOperationsController.submitCheque';
 import issueChequeBook from '@salesforce/apex/StaffOperationsController.issueChequeBook';
 import processDepositMaturity from '@salesforce/apex/StaffOperationsController.processDepositMaturity';
+import { notify } from 'c/smartBankUtils';
 
 export default class SmartBankStaffDesk extends LightningElement {
     operationOptions = [{ label: 'Cash deposit', value: 'deposit' }, { label: 'Cash withdrawal', value: 'withdrawal' }];
@@ -26,9 +27,27 @@ export default class SmartBankStaffDesk extends LightningElement {
     chqConfirm;
     chqPayee = '';
     chqDeposit = '';
-    info;
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     reason = '';
-    error;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
     receipt;
     isBusy = false;
     requestKey = this.newKey();
@@ -100,6 +119,9 @@ export default class SmartBankStaffDesk extends LightningElement {
         this.isBusy = true;
         try {
             this.receipt = await action();
+            if (this.receipt && this.receipt.reference) {
+                notify(this, 'Posted', 'Reference ' + this.receipt.reference + ' · ' + this.receipt.status, 'success');
+            }
         } catch (e) {
             this.error = (e && e.body && e.body.message) || (e && e.message) || 'Unexpected error';
         } finally {

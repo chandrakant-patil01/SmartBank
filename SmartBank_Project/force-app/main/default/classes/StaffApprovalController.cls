@@ -78,15 +78,37 @@ public with sharing class StaffApprovalController {
                 i.canQuickDecide = true;
                 out.add(i);
             }
-            for (Account_Application__c a : [
-                SELECT Id, Name, Customer__r.Name, Account_Type__c, Status__c, Requires_Manager_Approval__c, CreatedDate
-                FROM Account_Application__c WHERE Status__c IN ('Submitted', 'Under Review', 'On Hold')
+            for (KYC_Document__c k : [
+                SELECT Id, Name, Customer__r.Name, Document_Type__c, Document_Reference_Masked__c, Status__c, CreatedDate
+                FROM KYC_Document__c WHERE Status__c = 'Pending'
                 WITH USER_MODE ORDER BY CreatedDate LIMIT 100
             ]) {
+                QueueItem i = base(k.Id, 'KYC document', k.Name, k.Customer__r.Name, k.Status__c, k.CreatedDate);
+                i.summary = k.Document_Type__c + (String.isBlank(k.Document_Reference_Masked__c) ? '' : ' ' + k.Document_Reference_Masked__c) + '. Open the record to view the uploaded file.';
+                i.canQuickDecide = true;
+                i.approveLabel = 'Verify';
+                i.rejectLabel = 'Reject';
+                out.add(i);
+            }
+            List<Account_Application__c> apps = [
+                SELECT Id, Name, Customer__c, Customer__r.Name, Account_Type__c, Status__c, CreatedDate
+                FROM Account_Application__c WHERE Status__c IN ('Submitted', 'Under Review', 'On Hold')
+                WITH USER_MODE ORDER BY CreatedDate LIMIT 100
+            ];
+            Set<Id> appCustomers = new Set<Id>();
+            for (Account_Application__c a : apps) {
+                appCustomers.add(a.Customer__c);
+            }
+            Set<Id> verifiedCustomers = new Set<Id>();
+            for (KYC_Document__c k : [SELECT Customer__c FROM KYC_Document__c WHERE Customer__c IN :appCustomers AND Status__c = 'Verified' WITH USER_MODE]) {
+                verifiedCustomers.add(k.Customer__c);
+            }
+            for (Account_Application__c a : apps) {
                 QueueItem i = base(a.Id, 'Account application', a.Name, a.Customer__r.Name, a.Status__c, a.CreatedDate);
-                i.summary = a.Account_Type__c + ' account (verify KYC on the record)';
-                i.managerOnly = a.Requires_Manager_Approval__c == true;
-                i.canQuickDecide = false;   // KYC must be verified on the record itself
+                Boolean kycOk = verifiedCustomers.contains(a.Customer__c);
+                i.managerOnly = true;
+                i.canQuickDecide = isManager && kycOk;
+                i.summary = a.Account_Type__c + ' account. ' + (kycOk ? 'KYC verified.' : 'Waiting for KYC verification by an employee.');
                 out.add(i);
             }
             return out;
@@ -169,6 +191,38 @@ public with sharing class StaffApprovalController {
                     save(new Bank_Card__c(Id = c.Id, Status__c = 'Issued'));
                 } else {
                     save(new Bank_Card__c(Id = c.Id, Status__c = 'Blocked', Block_Reason__c = 'Card request rejected by SmartBank'));
+                }
+            } else if (type == 'Account_Application__c') {
+                BankingConstants.requirePermission(BankingConstants.PERM_MANAGER, 'Only a manager can approve or reject an account application from the desk.');
+                Account_Application__c a = [SELECT Id, Customer__c, Status__c FROM Account_Application__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
+                customerId = a.Customer__c;
+                label = 'account application';
+                if (a.Status__c != 'Submitted' && a.Status__c != 'Under Review' && a.Status__c != 'On Hold') {
+                    throw new BankingException('This application has already been decided.');
+                }
+                if (approve) {
+                    save(new Account_Application__c(Id = a.Id, Status__c = 'Approved'));
+                } else {
+                    if (String.isBlank(note)) {
+                        throw new BankingException('Enter the reason for rejecting this application.');
+                    }
+                    save(new Account_Application__c(Id = a.Id, Status__c = 'Rejected', Review_Notes__c = note.left(1000)));
+                }
+            } else if (type == 'KYC_Document__c') {
+                KYC_Document__c k = [SELECT Id, Customer__c, Status__c FROM KYC_Document__c WHERE Id = :recordId WITH USER_MODE LIMIT 1];
+                customerId = k.Customer__c;
+                label = 'KYC document';
+                if (k.Status__c != 'Pending') {
+                    throw new BankingException('This document has already been reviewed.');
+                }
+                if (approve) {
+                    KYCService.review(recordId, 'Verified', note);
+                    word = 'verified';
+                } else {
+                    if (String.isBlank(note)) {
+                        throw new BankingException('Enter the reason for rejecting this document.');
+                    }
+                    KYCService.review(recordId, 'Rejected', note.left(1000));
                 }
             } else {
                 throw new BankingException('Open this request on its record to review it.');

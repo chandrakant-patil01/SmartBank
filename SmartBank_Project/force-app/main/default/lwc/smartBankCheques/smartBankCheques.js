@@ -5,6 +5,7 @@ import requestChequeBook from '@salesforce/apex/ChequeController.requestChequeBo
 import stopCheque from '@salesforce/apex/ChequeController.stopCheque';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 const LEAVES = [10, 25, 50, 100].map((n) => ({ label: n + ' leaves', value: String(n) }));
 
@@ -17,8 +18,26 @@ export default class SmartBankCheques extends LightningElement {
     leafOptions = LEAVES;
     stopId;
     stopReason = '';
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
 
     connectedCallback() {
@@ -69,6 +88,10 @@ export default class SmartBankCheques extends LightningElement {
     }
 
     async confirmStop() {
+        if (!this.stopReason || !this.stopReason.trim()) {
+            this.error = 'Enter a reason for stopping the payment.';
+            return;
+        }
         const id = this.stopId;
         await this.run(() => stopCheque({ chequeId: id, reason: this.stopReason }), 'Payment stopped on the cheque.');
         if (!this.error) {

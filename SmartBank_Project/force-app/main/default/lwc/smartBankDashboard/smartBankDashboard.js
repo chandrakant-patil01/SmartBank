@@ -3,6 +3,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import setDefaultAccount from '@salesforce/apex/SmartBankAccountController.setDefaultAccount';
 import getTransactions from '@salesforce/apex/TransactionController.getTransactions';
+import { notify } from 'c/smartBankUtils';
 
 const COLUMNS = [
     { label: 'Date', fieldName: 'postedDate', type: 'date', typeAttributes: { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' } },
@@ -21,7 +22,16 @@ export default class SmartBankDashboard extends LightningElement {
     rows = [];
     selectedId;
     isLoading = false;
-    error;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
 
     connectedCallback() {
         this.loadAccounts();

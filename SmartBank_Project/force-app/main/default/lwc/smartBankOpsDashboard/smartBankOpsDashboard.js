@@ -1,10 +1,20 @@
 import { LightningElement } from 'lwc';
 import getMetrics from '@salesforce/apex/OpsDashboardController.getMetrics';
 import { reduceError } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 export default class SmartBankOpsDashboard extends LightningElement {
     metrics;
-    error;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
     isLoading = false;
 
     connectedCallback() {

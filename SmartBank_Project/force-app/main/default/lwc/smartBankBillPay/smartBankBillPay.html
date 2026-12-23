@@ -8,8 +8,6 @@
                     <div class="sb-hero-sub">No real biller is contacted and no real money moves.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <div class="sb-form">
                 <lightning-combobox name="accountId" label="Pay from" value={accountId} options={options} onchange={handleChange} required></lightning-combobox>

@@ -9,7 +9,6 @@
                     <div class="sb-hero-sub">Live counts from the simulated bank.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
             <lightning-spinner if:true={isLoading} alternative-text="Loading" size="small"></lightning-spinner>
             <template if:true={metrics}>
                 <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">

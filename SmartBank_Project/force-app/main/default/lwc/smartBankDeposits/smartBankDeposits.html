@@ -8,8 +8,6 @@
                     <div class="sb-hero-sub">Fixed and recurring deposits with illustrative returns.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <template for:each={deposits} for:item="d">
                 <div key={d.key} class="sb-panel sb-panel-green">

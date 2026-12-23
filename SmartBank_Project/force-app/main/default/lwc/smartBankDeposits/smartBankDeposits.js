@@ -6,6 +6,7 @@ import openRecurringDeposit from '@salesforce/apex/DepositController.openRecurri
 import payRdInstallment from '@salesforce/apex/DepositController.payRdInstallment';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, newKey, accountOptions } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 const KINDS = [{ label: 'Fixed deposit (FD)', value: 'FD' }, { label: 'Recurring deposit (RD)', value: 'RD' }];
 
@@ -18,8 +19,26 @@ export default class SmartBankDeposits extends LightningElement {
     amount;
     months = 12;
     quote;
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
     requestKey = newKey();
 

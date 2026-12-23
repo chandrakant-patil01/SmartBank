@@ -8,10 +8,6 @@
                     <div class="sb-hero-sub">Cash, reversals and back-office processing.</div>
                 </div>
             </div>
-            <template if:true={error}>
-                <div class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            </template>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
             <template if:true={receipt}>
                 <div class="sb-msg sb-msg-ok" role="status">
                     <lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon>

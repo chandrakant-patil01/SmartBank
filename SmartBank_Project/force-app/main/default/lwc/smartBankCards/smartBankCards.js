@@ -6,13 +6,32 @@ import blockCard from '@salesforce/apex/CardController.blockCard';
 import replaceCard from '@salesforce/apex/CardController.replaceCard';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 export default class SmartBankCards extends LightningElement {
     cards = [];
     accounts = [];
     accountId;
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
 
     connectedCallback() {

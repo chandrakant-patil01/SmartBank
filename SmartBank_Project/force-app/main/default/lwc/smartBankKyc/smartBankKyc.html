@@ -1,0 +1,42 @@
+<template>
+    <lightning-card class="sb-card" title="KYC documents" icon-name="standard:identifier">
+        <div class="slds-p-horizontal_medium">
+            <div class="sb-hero">
+                <div class="sb-hero-icon"><lightning-icon icon-name="utility:identity" size="small" variant="inverse"></lightning-icon></div>
+                <div>
+                    <div class="sb-hero-title">Verify your identity</div>
+                    <div class="sb-hero-sub">Upload a document. A bank employee verifies it before your account application is approved. This is a simulation: use a sample file, never a real ID.</div>
+                </div>
+            </div>
+
+            <div class="sb-form">
+                <lightning-combobox label="Document type" value={documentType} options={typeOptions} onchange={handleType} required></lightning-combobox>
+                <lightning-input label="Masked reference (optional)" placeholder="For example XXXX1234" maxlength="20" value={maskedReference} onchange={handleRef}
+                    message-when-too-long="Keep it short, masked only"></lightning-input>
+                <div class="slds-form-element slds-m-top_small">
+                    <label class="slds-form-element__label" for="kycfile">Document file (PDF, JPG or PNG, up to 2 MB)</label>
+                    <div class="slds-form-element__control">
+                        <input id="kycfile" type="file" accept=".pdf,.jpg,.jpeg,.png" class="slds-file-selector__input" style="display:block" onchange={handleFile} />
+                    </div>
+                    <div class="sb-footnote">{fileLabel}</div>
+                </div>
+                <div class="sb-actions">
+                    <lightning-button variant="brand" label="Submit for verification" onclick={handleSubmit} disabled={isBusy}></lightning-button>
+                </div>
+            </div>
+
+            <div class="sb-section">My documents</div>
+            <template for:each={rows} for:item="d">
+                <div key={d.id} class="sb-panel">
+                    <div class="sb-panel-title">{d.documentType} <span class={d.chip}>{d.status}</span></div>
+                    <div class="sb-line">Submitted
+                        <lightning-formatted-date-time value={d.submittedDate} year="numeric" month="short" day="2-digit" time-zone="UTC"></lightning-formatted-date-time>
+                        <template if:true={d.maskedReference}> · Ref {d.maskedReference}</template>
+                    </div>
+                    <div if:true={d.hasNotes} class="sb-line">Note from the bank: {d.reviewNotes}</div>
+                </div>
+            </template>
+            <div if:false={hasDocs} class="sb-empty">No documents uploaded yet.</div>
+        </div>
+    </lightning-card>
+</template>

@@ -2,11 +2,30 @@ import { LightningElement, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getQueue from '@salesforce/apex/StaffApprovalController.getQueue';
 import decide from '@salesforce/apex/StaffApprovalController.decide';
+import { notify } from 'c/smartBankUtils';
 
 export default class SmartBankApprovalQueue extends NavigationMixin(LightningElement) {
     @track items = [];
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
 
     connectedCallback() {
@@ -36,7 +55,21 @@ export default class SmartBankApprovalQueue extends NavigationMixin(LightningEle
 
     handleRefresh() { this.info = undefined; this.load(); }
     handleApprove(event) { this.act(event.target.dataset.id, 'approve'); }
-    handleReject(event) { this.act(event.target.dataset.id, 'reject'); }
+    rejectId;
+    rejectNote = '';
+    get rejecting() { return !!this.rejectId; }
+    handleReject(event) { this.rejectId = event.target.dataset.id; this.rejectNote = ''; }
+    handleNote(event) { this.rejectNote = event.detail.value; }
+    cancelReject() { this.rejectId = undefined; }
+    async confirmReject() {
+        if (!this.rejectNote || !this.rejectNote.trim()) {
+            this.error = 'Enter a reason.';
+            return;
+        }
+        const id = this.rejectId;
+        this.rejectId = undefined;
+        await this.act(id, 'reject', this.rejectNote.trim());
+    }
 
     handleOpen(event) {
         this[NavigationMixin.Navigate]({
@@ -45,12 +78,12 @@ export default class SmartBankApprovalQueue extends NavigationMixin(LightningEle
         });
     }
 
-    async act(recordId, action) {
+    async act(recordId, action, note) {
         this.isBusy = true;
         this.error = undefined;
         this.info = undefined;
         try {
-            this.info = await decide({ recordId, action, note: null });
+            this.info = await decide({ recordId, action, note: note || null });
             this.items = await getQueue();
         } catch (e) {
             this.error = this.msg(e);

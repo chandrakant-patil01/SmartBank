@@ -88,6 +88,57 @@ private class StaffApprovalTest {
     }
 
     @IsTest
+    static void applicationRejectNeedsReason() {
+        Bank_Branch__c br = TestDataFactory.branch();
+        Contact c = TestDataFactory.customer('Applicant');
+        Account_Application__c app = new Account_Application__c(Customer__c = c.Id, Branch__c = br.Id, Account_Type__c = 'Savings',
+            Status__c = 'Submitted', Declaration_Accepted__c = true);
+        insert app;
+        User mgr = TestDataFactory.staffUser('SmartBank_Manager');
+        Test.startTest();
+        System.runAs(mgr) {
+            try {
+                StaffApprovalController.decide(app.Id, 'reject', null);
+                System.assert(false, 'reason is required');
+            } catch (Exception e) {
+                System.assert(true);
+            }
+            StaffApprovalController.decide(app.Id, 'reject', 'KYC incomplete');
+        }
+        Test.stopTest();
+        System.assertEquals('Rejected', [SELECT Status__c FROM Account_Application__c WHERE Id = :app.Id].Status__c);
+    }
+
+    @IsTest
+    static void kycUploadAndVerifyAlertsManagers() {
+        Bank_Branch__c br = TestDataFactory.branch();
+        Contact c = TestDataFactory.customer('Kyc');
+        insert new Account_Application__c(Customer__c = c.Id, Branch__c = br.Id, Account_Type__c = 'Savings', Status__c = 'Submitted', Declaration_Accepted__c = true);
+        KYC_Document__c doc = KYCService.submitWithFile(c.Id, 'Identity Proof', 'XXXX1234', 'id.pdf', EncodingUtil.base64Encode(Blob.valueOf('dummy')));
+        System.assertEquals(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :doc.Id]);
+        try {
+            KYCService.submitWithFile(c.Id, 'Identity Proof', null, 'id.exe', EncodingUtil.base64Encode(Blob.valueOf('x')));
+            System.assert(false, 'bad extension must fail');
+        } catch (BankingException e) {
+            System.assert(e.getMessage().contains('PDF'));
+        }
+        User emp = TestDataFactory.staffUser('SmartBank_Employee');
+        Test.startTest();
+        System.runAs(emp) {
+            List<StaffApprovalController.QueueItem> q = StaffApprovalController.getQueue();
+            Boolean found = false;
+            for (StaffApprovalController.QueueItem i : q) {
+                if (i.recordId == doc.Id) { found = true; }
+                if (i.requestType == 'Account application') { System.assertEquals(false, i.canQuickDecide); }
+            }
+            System.assert(found, 'KYC document must be in the queue');
+            StaffApprovalController.decide(doc.Id, 'approve', null);
+        }
+        Test.stopTest();
+        System.assertEquals('Verified', [SELECT Status__c FROM KYC_Document__c WHERE Id = :doc.Id].Status__c);
+    }
+
+    @IsTest
     static void alertNeverThrows() {
         StaffAlertService.notifyStaff('Test', 'Body', null, false);
         System.assert(true);

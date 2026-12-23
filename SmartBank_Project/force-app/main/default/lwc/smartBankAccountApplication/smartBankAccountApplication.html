@@ -8,12 +8,6 @@
                     <div class="sb-hero-sub">Activated only after a SmartBank employee verifies your KYC and approves the application.</div>
                 </div>
             </div>
-            <template if:true={error}>
-                <div class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            </template>
-            <template if:true={success}>
-                <div class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{success}</span></div>
-            </template>
 
             <div class="sb-form">
                 <lightning-radio-group name="accountType" label="Account type" options={typeOptions} value={accountType} type="button" onchange={handleChange}></lightning-radio-group>

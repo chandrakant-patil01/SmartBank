@@ -2,6 +2,7 @@ import { LightningElement } from 'lwc';
 import exportStatement from '@salesforce/apex/StatementExportController.exportStatement';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions, downloadBase64 } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 const FORMATS = [{ label: 'CSV (spreadsheet)', value: 'CSV' }, { label: 'PDF', value: 'PDF' }];
 
@@ -12,8 +13,26 @@ export default class SmartBankStatements extends LightningElement {
     format = 'PDF';
     fromDate;
     toDate;
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
 
     connectedCallback() {

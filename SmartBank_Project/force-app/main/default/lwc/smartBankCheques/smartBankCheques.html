@@ -8,8 +8,6 @@
                     <div class="sb-hero-sub">Request books and stop payments.</div>
                 </div>
             </div>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <div class="sb-section">Request a cheque book</div>
             <div class="sb-form">
@@ -42,13 +40,22 @@
             <div if:false={cheques.length} class="sb-empty"> No cheques yet.</div>
 
             <template if:true={stopping}>
-                <div class="sb-panel sb-panel-rose">
-                    <lightning-textarea label="Reason for stopping payment" value={stopReason} onchange={handleReason} required></lightning-textarea>
-                    <div class="sb-actions">
-                        <lightning-button variant="destructive" label="Confirm stop" onclick={confirmStop} disabled={isBusy}></lightning-button>
-                        <lightning-button label="Cancel" onclick={cancelStop}></lightning-button>
+                <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="stop-modal-title" class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 id="stop-modal-title" class="slds-modal__title slds-hyphenate">Stop payment on this cheque</h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium">
+                            <p class="slds-m-bottom_small">Once stopped, the cheque will not be paid. Enter the reason.</p>
+                            <lightning-textarea label="Reason for stopping payment" value={stopReason} onchange={handleReason} maxlength="255" required></lightning-textarea>
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <lightning-button label="Cancel" onclick={cancelStop} disabled={isBusy}></lightning-button>
+                            <lightning-button variant="destructive" label="Stop payment" onclick={confirmStop} disabled={isBusy}></lightning-button>
+                        </footer>
                     </div>
-                </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
             </template>
         </div>
     </lightning-card>

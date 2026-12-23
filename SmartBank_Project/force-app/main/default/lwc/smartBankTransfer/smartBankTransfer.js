@@ -2,6 +2,7 @@ import { LightningElement } from 'lwc';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import getMyBeneficiaries from '@salesforce/apex/BeneficiaryController.getMyBeneficiaries';
 import submitTransferValues from '@salesforce/apex/TransactionController.submitTransferValues';
+import { notify } from 'c/smartBankUtils';
 
 const MODES = [
     { label: 'Within SmartBank (internal)', value: 'INTERNAL' },
@@ -21,7 +22,16 @@ export default class SmartBankTransfer extends LightningElement {
     beneficiaryId;
     amount;
     remarks = '';
-    error;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
     receipt;
     isSubmitting = false;
     requestKey = this.newKey();
@@ -90,6 +100,7 @@ export default class SmartBankTransfer extends LightningElement {
                 remarks: this.remarks,
                 idempotencyKey: this.requestKey
             });
+            notify(this, 'Transfer successful', 'Reference ' + this.receipt.reference + ' · ' + this.receipt.status, 'success');
             this.requestKey = this.newKey();           // new action => new request reference
             this.amount = undefined;
             this.remarks = '';

@@ -6,6 +6,7 @@ public with sharing class KYCController {
         @AuraEnabled public String maskedReference;
         @AuraEnabled public String status;
         @AuraEnabled public Date submittedDate;
+        @AuraEnabled public String reviewNotes;
     }
 
     @AuraEnabled
@@ -25,7 +26,39 @@ public with sharing class KYCController {
                 v.submittedDate = k.Submitted_Date__c;
                 out.add(v);
             }
+            Set<Id> ids = new Set<Id>();
+            for (KycView v : out) {
+                ids.add(v.id);
+            }
+            Map<Id, String> notes = notesFor(ids);
+            for (KycView v : out) {
+                v.reviewNotes = notes.get(v.id);
+            }
             return out;
+        } catch (Exception e) {
+            throw ControllerSupport.wrap(e);
+        }
+    }
+
+    /** Review notes written for the customer (for example the reason a document was rejected). */
+    private without sharing class NotesReader {
+        public Map<Id, String> read(Set<Id> ids) {
+            Map<Id, String> m = new Map<Id, String>();
+            for (KYC_Document__c k : [SELECT Id, Review_Notes__c FROM KYC_Document__c WHERE Id IN :ids AND Status__c IN ('Rejected', 'Resubmission Required')]) {
+                m.put(k.Id, k.Review_Notes__c);
+            }
+            return m;
+        }
+    }
+
+    private static Map<Id, String> notesFor(Set<Id> ids) {
+        return new NotesReader().read(ids);
+    }
+
+    @AuraEnabled
+    public static Id submitKycWithFile(String documentType, String maskedReference, String fileName, String base64Data) {
+        try {
+            return KYCService.submitWithFile(CustomerContext.requireContactId(), documentType, maskedReference, fileName, base64Data).Id;
         } catch (Exception e) {
             throw ControllerSupport.wrap(e);
         }

@@ -2,6 +2,7 @@ import { LightningElement } from 'lwc';
 import getBranches from '@salesforce/apex/AccountApplicationController.getBranches';
 import getMyApplications from '@salesforce/apex/AccountApplicationController.getMyApplications';
 import submitApplication from '@salesforce/apex/AccountApplicationController.submitApplication';
+import { notify } from 'c/smartBankUtils';
 
 export default class SmartBankAccountApplication extends LightningElement {
     typeOptions = [{ label: 'Savings', value: 'Savings' }, { label: 'Current', value: 'Current' }];
@@ -12,8 +13,26 @@ export default class SmartBankAccountApplication extends LightningElement {
     nomineeName = '';
     nomineeRelationship = '';
     declaration = false;
-    error;
-    success;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _success;
+    get success() {
+        return this._success;
+    }
+    set success(value) {
+        this._success = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isSubmitting = false;
 
     connectedCallback() {

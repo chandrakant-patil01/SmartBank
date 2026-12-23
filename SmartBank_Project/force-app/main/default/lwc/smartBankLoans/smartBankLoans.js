@@ -6,6 +6,7 @@ import getSchedule from '@salesforce/apex/LoanController.getSchedule';
 import repayEmi from '@salesforce/apex/LoanController.repayEmi';
 import getMyAccounts from '@salesforce/apex/SmartBankAccountController.getMyAccounts';
 import { reduceError, accountOptions } from 'c/smartBankUtils';
+import { notify } from 'c/smartBankUtils';
 
 const TYPES = ['Personal', 'Home', 'Education', 'Vehicle'].map((t) => ({ label: t, value: t }));
 const SCHEDULE_COLUMNS = [
@@ -29,8 +30,26 @@ export default class SmartBankLoans extends LightningElement {
     principal;
     months = 12;
     quote;
-    error;
-    info;
+    _error;
+    get error() {
+        return this._error;
+    }
+    set error(value) {
+        this._error = value;
+        if (value) {
+            notify(this, 'Something went wrong', value, 'error');
+        }
+    }
+    _info;
+    get info() {
+        return this._info;
+    }
+    set info(value) {
+        this._info = value;
+        if (value) {
+            notify(this, 'Done', value, 'success');
+        }
+    }
     isBusy = false;
 
     connectedCallback() {
@@ -92,12 +111,25 @@ export default class SmartBankLoans extends LightningElement {
         );
     }
 
+    scrollToSchedule = false;
+
+    renderedCallback() {
+        if (this.scrollToSchedule) {
+            const anchor = this.template.querySelector('.sb-schedule-anchor');
+            if (anchor) {
+                this.scrollToSchedule = false;
+                anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+
     async handleSchedule(event) {
         const id = event.target.dataset.id;
         this.error = undefined;
         try {
             this.schedule = (await getSchedule({ loanId: id })).map((r) => ({ ...r, key: r.installmentNo }));
             this.scheduleLoanId = id;
+            this.scrollToSchedule = true;
         } catch (e) {
             this.error = reduceError(e);
         }

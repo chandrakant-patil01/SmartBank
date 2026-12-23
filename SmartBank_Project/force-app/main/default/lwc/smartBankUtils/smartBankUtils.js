@@ -1,3 +1,5 @@
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+
 export function reduceError(e) {
     if (e && e.body) {
         if (Array.isArray(e.body)) {
@@ -37,4 +39,10 @@ export function accountOptions(accounts) {
     return (accounts || [])
         .filter((a) => a.status === 'Active')
         .map((a) => ({ label: a.accountType + ' ' + a.maskedNumber, value: a.id }));
+}
+
+export function notify(component, title, message, variant) {
+    component.dispatchEvent(
+        new ShowToastEvent({ title, message: String(message), variant: variant || 'info', mode: 'dismissible' })
+    );
 }

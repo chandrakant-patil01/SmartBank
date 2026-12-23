@@ -21,6 +21,34 @@ public without sharing class KYCService {
             Submitted_Date__c = Date.today()
         );
         insert doc;
+        StaffAlertService.notifyStaff('KYC document submitted', documentType + ' is waiting for verification.', doc.Id, false);
+        return doc;
+    }
+
+    private static final Set<String> ALLOWED_EXT = new Set<String>{ 'pdf', 'jpg', 'jpeg', 'png' };
+    private static final Integer MAX_BYTES = 3 * 1024 * 1024;
+
+    /** Customer submits a KYC record together with an uploaded document file (stored as a File on the record). */
+    public static KYC_Document__c submitWithFile(Id customerId, String documentType, String maskedReference, String fileName, String base64Data) {
+        if (String.isBlank(fileName) || String.isBlank(base64Data)) {
+            throw new BankingException('Choose a document file to upload.');
+        }
+        String ext = fileName.substringAfterLast('.').toLowerCase();
+        if (!ALLOWED_EXT.contains(ext)) {
+            throw new BankingException('Upload a PDF, JPG or PNG file.');
+        }
+        Blob body = EncodingUtil.base64Decode(base64Data);
+        if (body.size() == 0 || body.size() > MAX_BYTES) {
+            throw new BankingException('The file must be between 1 byte and 3 MB.');
+        }
+        KYC_Document__c doc = submit(customerId, documentType, maskedReference);
+        insert new ContentVersion(
+            Title = fileName.left(240),
+            PathOnClient = fileName.left(240),
+            VersionData = body,
+            FirstPublishLocationId = doc.Id
+        );
+        AuditService.log('KYC_SUBMITTED', 'KYC_Document__c', doc.Id, documentType + ' uploaded', 'Info');
         return doc;
     }
 
@@ -38,5 +66,24 @@ public without sharing class KYCService {
         doc.Review_Notes__c = notes;
         update doc;
         AuditService.log('KYC_REVIEWED', 'KYC_Document__c', kycId, before + ' -> ' + outcome, 'Info');
+        if (outcome == 'Verified') {
+            alertManagersIfApplicationWaiting(kycId);
+        }
+    }
+
+    /** KYC verified: tell managers the customer's account application can now be approved. */
+    private static void alertManagersIfApplicationWaiting(Id kycId) {
+        List<KYC_Document__c> k = [SELECT Customer__c FROM KYC_Document__c WHERE Id = :kycId];
+        if (k.isEmpty()) {
+            return;
+        }
+        List<Account_Application__c> apps = [
+            SELECT Id FROM Account_Application__c
+            WHERE Customer__c = :k[0].Customer__c AND Status__c IN ('Submitted', 'Under Review', 'On Hold') LIMIT 1
+        ];
+        if (!apps.isEmpty()) {
+            StaffAlertService.notifyStaff('Account application ready for approval',
+                'KYC is verified. The account application can now be approved or rejected.', apps[0].Id, true);
+        }
     }
 }

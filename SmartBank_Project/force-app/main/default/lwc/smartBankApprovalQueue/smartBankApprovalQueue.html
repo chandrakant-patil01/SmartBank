@@ -10,8 +10,6 @@
                 </div>
             </div>
             <lightning-spinner if:true={isBusy} alternative-text="Loading" size="small"></lightning-spinner>
-            <div if:true={error} class="sb-msg sb-msg-error" role="alert"><lightning-icon icon-name="utility:warning" size="x-small" class="sb-msg-ico"></lightning-icon><span>{error}</span></div>
-            <div if:true={info} class="sb-msg sb-msg-ok" role="status"><lightning-icon icon-name="utility:success" size="x-small" class="sb-msg-ico"></lightning-icon><span>{info}</span></div>
 
             <template for:each={rows} for:item="r">
                 <div key={r.recordId} class="sb-panel">
@@ -27,6 +25,23 @@
                         <lightning-button data-id={r.recordId} label="Open record" onclick={handleOpen}></lightning-button>
                     </div>
                 </div>
+            </template>
+            <template if:true={rejecting}>
+                <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="rej-title" class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 id="rej-title" class="slds-modal__title slds-hyphenate">Reason for rejecting</h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium">
+                            <lightning-textarea label="Reason (shown to the customer)" value={rejectNote} onchange={handleNote} maxlength="300" required></lightning-textarea>
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <lightning-button label="Cancel" onclick={cancelReject}></lightning-button>
+                            <lightning-button variant="destructive" label="Confirm" onclick={confirmReject}></lightning-button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
             </template>
             <div if:false={hasItems} class="sb-empty">No requests are waiting.</div>
         </div>
