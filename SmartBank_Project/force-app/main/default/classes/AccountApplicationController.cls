@@ -65,4 +65,5 @@ public with sharing class AccountApplicationController {
             throw ControllerSupport.wrap(e);
         }
     }
+    
 }
